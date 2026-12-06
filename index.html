@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#F9F8F7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="시그넷(Signet) - 프리미엄 웨딩 축의금 접수 대행 및 컨시어지 서비스.">
+    <meta property="og:title" content="Signet | Premium Wedding Concierge">
+    <meta property="og:description" content="가장 빛나는 순간, 빈틈없는 품격을 선사합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.signetwedding.com">
+    <meta property="og:image" content="https://www.signetwedding.com/og_image.png">
+
+    <title>Signet | Premium Wedding Concierge</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <!-- Styles -->
+    <style>
+        /* 폰트 복구: 구글 폰트 및 프리텐다드 정확한 링크 연결 */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Serif+KR:wght@300;400;500;600&display=swap');
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css');
+        
+        :root { 
+            --bg-paper: #F9F8F7; 
+            --text-primary: #1C1C1C; 
+            --accent: #A68A64; 
+            --border: #E5E2DD; 
+            --gold-light: #F2EFE9; 
+        }
+        
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            background-color: var(--bg-paper); 
+            color: var(--text-primary); 
+            -webkit-tap-highlight-color: transparent; 
+            overflow-x: hidden; 
+        }
+        
+        .font-serif-en { font-family: 'Cormorant Garamond', serif; }
+        .font-serif-ko { font-family: 'Noto Serif KR', serif; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #D1CDC7; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+        .fade-in-up { 
+            animation: fadeInUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+            opacity: 0; 
+            transform: translateY(30px); 
+        }
+        
+        @keyframes fadeInUp { 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .modal-overlay { 
+            position: fixed; inset: 0; z-index: 100; 
+            background: rgba(249,248,247,0.95); 
+            backdrop-filter: blur(4px); 
+            display: none; align-items: flex-end; justify-content: center; 
+            opacity: 0; transition: opacity 0.3s; 
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content { 
+            width: 100%; height: 95vh; background: white; 
+            border-top-left-radius: 20px; border-top-right-radius: 20px; 
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1); 
+            display: flex; flex-direction: column; overflow: hidden; 
+        }
+        
+        @media(min-width: 768px) { 
+            .modal-overlay { align-items: center; } 
+            .modal-content { width: 480px; height: 85vh; border-radius: 4px; margin: auto; } 
+            .admin-wide { width: 1100px !important; } 
+        }
+
+        .btn-main { 
+            background: #1C1C1C; color: white; width: 100%; padding: 18px; 
+            font-size: 16px; font-weight: 500; letter-spacing: 0.05em; 
+            text-transform: uppercase; display: flex; justify-content: center; 
+            align-items: center; gap: 8px; transition: 0.2s; cursor: pointer; border-radius: 2px; 
+        }
+        .btn-main:active { transform: scale(0.98); background: #000; }
+        
+        .btn-outline { 
+            border: 1px solid #1C1C1C; color: #1C1C1C; width: 100%; padding: 16px; 
+            font-size: 14px; font-weight: 500; letter-spacing: 0.05em; 
+            text-transform: uppercase; display: flex; justify-content: center; 
+            align-items: center; gap: 8px; cursor: pointer; border-radius: 2px; 
+        }
+        
+        .input-line { 
+            width: 100%; border-bottom: 1px solid #E0E0E0; padding: 14px 4px; 
+            background: transparent; outline: none; border-radius: 0; transition: all 0.3s; 
+            font-size: 15px; color: #333; 
+        }
+        .input-line:focus { border-color: var(--accent); }
+        .input-line::placeholder { color: #BBB; font-weight: 300; }
+        .required-mark { color: #EF4444; margin-left: 2px; font-weight: bold; }
+
+        /* Z-Index Fix */
+        #petal-container { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            pointer-events: none; z-index: 5; overflow: hidden; 
+        }
+        .petal { 
+            position: absolute; top: -20px; width: 12px; height: 12px; 
+            background: linear-gradient(135deg, #F3E5DC, #EBD4C8); 
+            border-radius: 150% 0 150% 0; opacity: 0.6; animation: fall linear forwards; 
+        }
+        @keyframes fall { 
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; } 
+            10% { opacity: 0.8; } 
+            100% { transform: translateY(110vh) rotate(720deg) translateX(100px); opacity: 0; } 
+        }
+
+        .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dash-card { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease; cursor: pointer; }
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(166, 138, 100, 0.12); }
+        
+        .break-keep { word-break: keep-all; overflow-wrap: break-word; }
+        @media (max-width: 640px) {
+            .break-keep { word-break: break-word; } 
+            h1 { letter-spacing: -0.02em; }
+            .modal-content { border-radius: 16px 16px 0 0; }
+            body, .modal-content { overflow-x: hidden; }
+        }
+        
+        .popup-modal { 
+            position: fixed; top: 100px; left: 24px; width: 340px; max-width: 90vw; 
+            background: #fff; z-index: 150; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2); 
+            border-radius: 2px; overflow: hidden; display: none; border: 1px solid #d1bfa7; 
+            animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+        }
+        .popup-modal.active { display: block; }
+        @keyframes slideInLeft { from { transform: translateX(-50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        /* Admin Table */
+        .admin-list-table { width: 100%; border-collapse: collapse; font-family: 'Pretendard', sans-serif; table-layout: fixed; }
+        .admin-list-table th { text-transform: uppercase; font-size: 10px; color: #A68A64; font-weight: 700; padding: 12px 10px; border-bottom: 2px solid #E5E2DD; text-align: left; background: #FAFAFA; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
+        .admin-list-table td { padding: 10px; font-size: 12px; border-bottom: 1px solid #E5E5E5; color: #333; background: #fff; transition: background 0.1s; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 48px; }
+        .admin-list-table tr:hover td { background-color: #F5F3F0; cursor: pointer; }
+        
+        .status-badge { padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; min-width: 80px; text-align: center; }
+        .status-pending { background-color: #EFF6FF; color: #3B82F6; border: 1px solid #DBEAFE; }
+        .status-awaiting { background-color: #FFF7ED; color: #F97316; border: 1px solid #FFEDD5; }
+        .status-confirmed { background-color: #F0FDF4; color: #15803D; border: 1px solid #DCFCE7; }
+        .status-completed { background-color: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
+        .status-cancelled { background-color: #FEF2F2; color: #EF4444; border: 1px solid #FEE2E2; text-decoration: line-through; }
+        .status-deleted { background-color: #fce4e4; color: #e02424; border: 1px solid #f8b4b4; }
+
+        .modal-content.modal-xl { width: 100% !important; height: 95vh !important; background: #fff; display: flex; flex-direction: column; }
+        @media(min-width: 768px) { .modal-content.modal-xl { width: 900px !important; height: 90vh !important; border-radius: 8px; margin: auto; } }
+    </style>
+</head>
+<body>
+
+    <div id="petal-container"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[rgba(249,248,247,0.9)] backdrop-blur-md h-16 md:h-20 flex items-center justify-between px-6 md:px-12 border-b border-[#E5E2DD]">
+        <div class="font-serif-en text-xl md:text-3xl tracking-wider cursor-pointer font-medium text-[#1C1C1C]" onclick="window.scrollTo({top:0, behavior:'smooth'})">SIGNET.</div>
+        <button onclick="openModal('login')" class="text-xs md:text-sm font-bold tracking-widest text-[#A68A64] border-2 border-[#A68A64] px-4 py-2 md:px-6 md:py-2.5 rounded-full uppercase hover:bg-[#A68A64] hover:text-white transition shadow-sm break-keep">
+            My Lounge
+        </button>
+    </header>
+
+    <main class="pt-16 md:pt-20 pb-12 relative z-10">
+        <!-- Hero Section -->
+        <section class="min-h-dvh flex flex-col justify-center items-center text-center px-6 relative overflow-hidden py-32 md:py-0">
+            <div class="fade-in-up w-full max-w-3xl mx-auto pb-44 md:pb-20 z-10 relative">
+                <p class="font-serif-en text-[#A68A64] text-sm md:text-base tracking-[0.5em] mb-8 uppercase font-medium">Premium Wedding Concierge</p>
+                <h1 class="text-5xl md:text-8xl lg:text-9xl font-serif-en text-[#1C1C1C] mb-10 leading-none tracking-tight">Your Wedding,<br>Perfectly Signed.</h1>
+                <div class="w-[1px] h-12 md:h-20 bg-gray-300 mx-auto mb-10"></div>
+                <p class="text-sm md:text-xl text-gray-600 font-light leading-relaxed max-w-xl mx-auto mb-10 break-keep">
+                    축의대 운영부터 정산 리포트까지.<br class="hidden md:block">
+                    가장 빛나는 순간, 빈틈없는 품격을 선사합니다.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                    <button onclick="openModal('reservation')" class="btn-main w-full md:w-auto shadow-2xl tracking-widest text-base px-10 py-5 cursor-pointer z-50 relative min-w-[240px]">Start Reservation</button>
+                    <button onclick="openModal('guide-brochure')" class="btn-outline w-full md:w-auto tracking-widest text-xs px-10 py-5 cursor-pointer z-50 relative bg-white bg-opacity-50 min-w-[240px] hover:bg-white transition border-[#1C1C1C]">View Service Guide</button>
+                </div>
+            </div>
+            <div class="absolute bottom-10 left-0 right-0 flex justify-center animate-bounce text-gray-300 z-0">
+                <i data-lucide="chevron-down" class="w-10 h-10"></i>
+            </div>
+        </section>
+
+        <!-- Why Signet -->
+        <section class="px-6 py-32 bg-white">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-24">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-4">Why Signet</span>
+                    <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C] leading-snug break-keep">더 이상<br>축의대 고민은 그만</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="p-10 bg-[#F9F8F7] text-center border border-transparent hover:border-[#E5E2DD] transition group rounded-sm shadow-sm">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-[#A68A64] shadow-sm"><i data-lucide="heart-handshake" class="w-6"></i></div>
+                        <h4 class="font-bold text-lg mb-4 font-serif-ko break-keep">지인은 온전히 하객으로</h4>
+                        <p class="text-sm text-gray-500 leading-relaxed break-keep font-light">가족과 친척분들이 축의대를 지키느라 정작 중요한 예식을 놓치는 일이 없도록, Signet이 접수를 전담합니다.</p>
+                    </div>
+                    <div class="p-10 bg-[#F9F8F7] text-center border border-transparent hover:border-[#E5E2DD] transition group rounded-sm shadow-sm">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-[#A68A64] shadow-sm"><i data-lucide="smile" class="w-6"></i></div>
+                        <h4 class="font-bold text-lg mb-4 font-serif-ko break-keep">부탁하기 미안한 마음 해소</h4>
+                        <p class="text-sm text-gray-500 leading-relaxed break-keep font-light">돈을 다루는 예민한 일을 친구에게 부탁하기 부담스러우셨죠? 전문가에게 맡기고 마음 편히 축하만 받으세요.</p>
+                    </div>
+                    <div class="p-10 bg-[#F9F8F7] text-center border border-transparent hover:border-[#E5E2DD] transition group rounded-sm shadow-sm">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto mb-6 text-[#A68A64] shadow-sm"><i data-lucide="calculator" class="w-6"></i></div>
+                        <h4 class="font-bold text-lg mb-4 font-serif-ko break-keep">오차 없는 완벽 정산</h4>
+                        <p class="text-sm text-gray-500 leading-relaxed break-keep font-light">예식 후 피곤한 상태에서 현금을 세는 일은 큰 스트레스입니다. 전문가가 정확하게 계수하여 인계해 드립니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Signet Value -->
+        <section class="px-6 py-32 md:py-40 bg-white border-t border-[#F0F0F0]">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-24">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-4">Our Philosophy</span>
+                    <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C]">Signet Value</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 lg:gap-16">
+                    <div class="text-center p-10 bg-[#fff] border border-[#E5E2DD] hover:shadow-lg transition group rounded-sm">
+                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] shadow-sm group-hover:scale-110 transition"><i data-lucide="heart" class="w-8 h-8"></i></div>
+                        <h3 class="font-bold text-xl md:text-2xl mb-6 font-serif-ko break-keep">전원 부부 대표진 운영</h3>
+                        <p class="text-sm md:text-base text-gray-500 leading-loose break-keep font-light">외부 아르바이트 인력 없이, 본인 예식을 치른 경험이 있는 부부 대표들이 의기투합하여 직접 팀을 이루어 운영합니다. 내 가족의 행사처럼, 가장 책임감 있는 모습으로 함께합니다.</p>
+                    </div>
+                    <div class="text-center p-10 bg-[#fff] border border-[#E5E2DD] hover:shadow-lg transition group rounded-sm">
+                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] shadow-sm group-hover:scale-110 transition"><i data-lucide="shield-check" class="w-8 h-8"></i></div>
+                        <h3 class="font-bold text-xl md:text-2xl mb-6 font-serif-ko break-keep">100% 책임 보장</h3>
+                        <p class="text-sm md:text-base text-gray-500 leading-loose break-keep font-light">금전 사고나 식권 오차 발생 시 100% 전액 배상하며, 모든 정산 과정은 바디캠으로 투명하게 기록됩니다.</p>
+                    </div>
+                    <div class="text-center p-10 bg-[#fff] border border-[#E5E2DD] hover:shadow-lg transition group rounded-sm">
+                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] shadow-sm group-hover:scale-110 transition"><i data-lucide="gift" class="w-8 h-8"></i></div>
+                        <h3 class="font-bold text-xl md:text-2xl mb-6 font-serif-ko break-keep">섬세한 배려와 감동</h3>
+                        <p class="text-sm md:text-base text-gray-500 leading-loose break-keep font-light">어린 하객에게는 행운의 네잎클로버를 선물하고, 예식의 가장 찬란한 피날레를 폴라로이드에 담아 정성껏 인계해 드립니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Process -->
+        <section class="px-6 py-32 md:py-40 bg-[#FAFAFA]">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-24">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-4">Workflow</span>
+                    <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C]">Service Process</h2>
+                </div>
+                <!-- Mobile: 1 column, Desktop: 4 columns -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-10 text-center relative">
+                    <div class="hidden md:block absolute top-8 left-0 w-full h-[1px] bg-[#E5E2DD] -z-0"></div>
+                    <div class="relative z-10 group">
+                        <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">1</div>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">예약 및 배정</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">상담 후 예약 확정,<br>전담 매니저 배정</p>
+                    </div>
+                    <div class="relative z-10 group">
+                        <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">2</div>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">사전 체크</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">예식 3일 전,<br>준비물 및 동선 확인</p>
+                    </div>
+                    <div class="relative z-10 group">
+                        <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">3</div>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">예식 진행</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">1시간 전 도착,<br>접수/정산/인계 완벽 수행</p>
+                    </div>
+                    <div class="relative z-10 group">
+                        <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">4</div>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">결과 리포트</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">익일 전자 리포트<br>및 현장 스케치 전달</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Plan -->
+        <section class="px-6 py-32 md:py-40 bg-white">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-24">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-4">Service Plan</span>
+                    <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C]">Pricing</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <!-- Basic -->
+                    <div class="border border-[#E5E2DD] p-12 bg-white text-center hover:shadow-xl transition flex flex-col rounded-sm">
+                        <h4 class="font-bold text-3xl mb-3 font-serif-en tracking-wide uppercase">Basic</h4>
+                        <p class="text-sm font-bold text-[#1C1C1C] mb-1">Standard Excellence</p>
+                        <p class="text-xs text-gray-400 mb-10 break-keep">(신랑 또는 신부측 단독 운영)</p>
+                        
+                        <div class="text-5xl text-[#1C1C1C] font-serif-en font-medium mb-10">400,000 <span class="text-sm text-gray-400 font-sans tracking-normal">KRW</span></div>
+                        <ul class="text-sm md:text-base text-gray-500 space-y-5 leading-relaxed text-left pl-6 border-t pt-10 flex-1 font-light">
+                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 text-[#A68A64] shrink-0"></i> <span class="break-keep">전문 시그넷 매니저 2인 (단독측 운영)</span></li>
+                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 text-[#A68A64] shrink-0"></i> <span class="break-keep">축의대 접수 및 식권 관리</span></li>
+                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 text-[#A68A64] shrink-0"></i> <span class="break-keep">식대 정산 보조 및 최종 리포트</span></li>
+                        </ul>
+                    </div>
+                    <!-- Royal -->
+                    <div class="border border-[#A68A64] bg-[#FFFCF9] p-12 text-center relative overflow-hidden transform md:-translate-y-4 shadow-xl flex flex-col rounded-sm">
+                        <div class="absolute top-0 right-0 bg-[#A68A64] text-white text-[10px] px-5 py-2 font-bold tracking-widest uppercase">Premium Choice</div>
+                        <h4 class="font-bold text-3xl mb-3 font-serif-en tracking-wide text-[#A68A64] uppercase">Royal VIP</h4>
+                        <p class="text-sm font-bold text-[#A68A64] mb-1">All-In-One Concierge</p>
+                        <p class="text-xs text-gray-500 mb-10 break-keep">(신랑/신부 양가 통합 운영)</p>
+
+                        <div class="text-5xl text-[#1C1C1C] font-serif-en font-medium mb-10">700,000 <span class="text-sm text-gray-400 font-sans tracking-normal">KRW</span></div>
+                        <ul class="text-sm md:text-base text-gray-600 space-y-5 leading-relaxed text-left pl-6 border-t border-[#A68A64] border-opacity-20 pt-10 flex-1 font-light">
+                            <li class="flex items-start gap-3"><i data-lucide="check-circle" class="w-5 inline mr-2 text-[#A68A64]"></i> <span class="font-bold underline break-keep">베이직 서비스의 모든 항목 포함</span></li>
+                            <li class="flex items-start gap-3"><i data-lucide="check-circle" class="w-5 inline mr-2 text-[#A68A64]"></i> <span class="font-bold break-keep">전문 시그넷 매니저 4인 (양가 통합 운영)</span></li>
+                            <li class="mt-6 pt-6 border-t border-dashed border-[#A68A64] text-[#A68A64]">
+                                <span class="block text-xs font-bold mb-3 flex items-center gap-2 uppercase tracking-widest font-bold">Special Signature</span>
+                                <div class="space-y-3 font-medium">
+                                    <div class="flex items-start gap-3"><i data-lucide="gift" class="w-5 shrink-0"></i> <span class="break-keep">웰컴 키즈 기프트 (어린이 네잎클로버)</span></div>
+                                    <div class="flex items-start gap-3"><i data-lucide="camera" class="w-5 shrink-0"></i> <span class="break-keep">엔딩 폴라로이드 (가족 기념 촬영)</span></div>
+                                    <div class="flex items-start gap-3"><i data-lucide="car" class="w-5 shrink-0"></i> <span class="leading-tight text-xs break-keep">VIP 벤티 택시 편도 지원<br><span class="text-[9px] font-normal opacity-70">(메이크업샵 → 결혼식장 1회 / 신랑신부 or 혼주)</span></span></div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Promotions (Restored Exact Design) -->
+                <div class="text-center mt-20 pt-16 border-t border-[#E5E2DD]">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-3">Special Offers</span>
+                    <h3 class="font-serif-ko text-2xl md:text-4xl text-[#1C1C1C] mb-4 font-bold">시그넷 할인 프로모션</h3>
+                    <p class="text-sm text-gray-500 mb-12 font-light break-keep">모든 혜택은 <strong class="text-[#A68A64]">중복 적용</strong>이 가능하여 합리적인 금액으로 이용할 수 있습니다.</p>
+
+                    <div class="max-w-4xl mx-auto grid md:grid-cols-3 gap-6">
+                        <!-- 당일 계약 -->
+                        <div class="bg-[#FFF] border border-[#E5E2DD] p-8 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
+                            <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="clock" class="w-5"></i></div>
+                            <h4 class="font-bold text-lg mb-2 text-[#1C1C1C]">당일 계약</h4>
+                            <div class="text-2xl font-bold text-[#A68A64] mb-4">- 20,000<span class="text-sm font-light text-gray-400">원</span></div>
+                            <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">상담 진행 후 당일 자정 전까지<br>계약금을 입금하여 확정 시 적용</p>
+                        </div>
+                        
+                        <!-- 짝꿍 추천 -->
+                        <div class="bg-[#FFF] border border-[#E5E2DD] p-8 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
+                            <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="users" class="w-5"></i></div>
+                            <h4 class="font-bold text-lg mb-2 text-[#1C1C1C]">짝꿍 추천</h4>
+                            <div class="text-2xl font-bold text-[#A68A64] mb-4">- 10,000<span class="text-sm font-light text-gray-400">원 / 회당</span></div>
+                            <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">내 코드로 지인이 예약 확정 시마다<br><strong>0원이 될 때까지 무제한 페이백</strong></p>
+                        </div>
+
+                        <!-- 후기 작성 -->
+                        <div class="bg-[#FFF] border border-[#E5E2DD] p-8 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
+                            <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="pen-tool" class="w-5"></i></div>
+                            <h4 class="font-bold text-lg mb-2 text-[#1C1C1C]">후기 작성</h4>
+                            <div class="text-2xl font-bold text-[#A68A64] mb-4">최대 - 20,000<span class="text-sm font-light text-gray-400">원</span></div>
+                            <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">웨딩 카페 및 블로그에<br>계약 또는 이용 후기 작성 시 페이백</p>
+                        </div>
+                    </div>
+
+                    <div class="max-w-4xl mx-auto mt-8 bg-[#F9F8F7] p-6 rounded-sm text-left border border-transparent">
+                        <div class="flex flex-col space-y-2">
+                            <p class="text-[11px] md:text-xs text-gray-500 leading-relaxed font-medium break-keep flex items-start gap-2"><i data-lucide="info" class="w-3.5 shrink-0 mt-0.5"></i> <span>당일 계약 및 짝꿍 추천(본인 입력) 할인은 잔금 정산 시 선 차감되며, 내 코드를 타인이 사용한 내역과 후기 작성 건은 예식 후 페이백 형태로 일괄 지급됩니다.</span></p>
+                            <p class="text-[11px] md:text-xs text-gray-400 leading-relaxed font-light break-keep flex items-start gap-2"><i data-lucide="alert-circle" class="w-3.5 shrink-0 mt-0.5"></i> <span>할인 혜택은 계약 유지 시 유효하며, 개인 사정으로 인한 취소 시 정가 기준으로 위약금이 산정됩니다.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Signature Moment -->
+        <section class="py-32 md:py-40 bg-[#FAFAFA]">
+            <div class="max-w-4xl mx-auto px-6 text-center">
+                <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-6">Signature Moment</span>
+                <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C] mb-12 font-medium break-keep">가장 찬란한 순간,<br>당신만의 시그니처가 됩니다</h2>
+                <div class="grid md:grid-cols-2 gap-8 text-left">
+                    <div class="bg-white p-10 border border-[#E5E2DD] shadow-sm relative overflow-hidden rounded-sm">
+                        <div class="absolute -right-4 -top-4 text-gray-50 opacity-10"><i data-lucide="quote" class="w-32 h-32"></i></div>
+                        <p class="text-sm text-gray-300 mb-8 font-serif-en italic uppercase tracking-widest font-bold">The First Chapter...</p>
+                        <p class="text-base text-gray-500 leading-loose break-keep font-serif-ko mb-8 font-light">
+                            가장 찬란한 순간, 안그래도 챙길 것 많은 결혼식.<br>신랑신부님의 무거운 짐을 시그넷이 덜어드리겠습니다.<br><br>
+                            복잡한 옵션 선택이나 추가금 걱정은 내려놓으세요. 표준화된 단 하나의 프리미엄 서비스로 최상의 만족과 여유를 선사합니다.
+                        </p>
+                        <div class="flex items-center gap-4 border-t pt-6">
+                            <div class="w-10 h-10 rounded-full bg-gray-50 border border-[#EEE]"></div>
+                            <div class="text-[11px] text-gray-400 font-serif-ko tracking-tight">당신의 첫 번째 시그니처가 되겠습니다.</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-10 border border-[#E5E2DD] shadow-sm relative overflow-hidden rounded-sm">
+                        <div class="absolute -right-4 -top-4 text-gray-50 opacity-10"><i data-lucide="heart-handshake" class="w-32 h-32"></i></div>
+                        <p class="text-sm text-gray-300 mb-8 font-serif-en italic uppercase tracking-widest font-bold">Trust & Sincerity...</p>
+                        <p class="text-base text-gray-500 leading-loose break-keep font-serif-ko mb-8 font-light">
+                            시그넷은 100% 본인 예식 경험이 있는 부부 대표진이 직접 운영합니다.<br><br>
+                            누구보다 그 마음을 잘 알기에, 단순한 대행이 아닌 내 가족의 행사라는 마음으로 가장 책임감 있게 예식의 품격을 완성하겠습니다.
+                        </p>
+                        <div class="flex items-center gap-4 border-t pt-6">
+                            <button onclick="openModal('login')" class="text-[10px] font-bold text-[#A68A64] underline underline-offset-4 tracking-[0.2em] uppercase">Connect with us</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="px-6 py-32 md:py-40 bg-white border-t border-[#EEE]">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-24">
+                    <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-4">Q & A</span>
+                    <h2 class="font-serif-ko text-3xl md:text-5xl text-[#1C1C1C]">FAQ</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-x-16 gap-y-12">
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="map-pin" class="w-5"></i> 서비스 가능 지역은?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">서울, 인천, 경기(수도권) 전 지역 가능합니다. 그 외 지역은 최상의 서비스 품질 관리를 위해 추후 안정화 단계에서 오픈할 예정입니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="users" class="w-5"></i> 매니저 소개는 어떻게 하나요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">시그넷은 굳이 지인으로 연기하지 않습니다. 하객분들의 편의와 안전한 접수를 위해 전문 인력을 고용했음을 당당히 밝히는 것이 혼주님의 품격을 더 높이는 길이라 믿기 때문입니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="file-check" class="w-5"></i> 현금 인계는 어떻게 하나요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">예식 종료 후 정산실 등 안전한 장소에서 혼주님 입회 하에 실물을 계수합니다. 상호 확인 후 인계 서명을 진행하며, 정산의 전 과정은 투명하게 기록됩니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="shield-check" class="w-5"></i> 매니저 변경이 가능한가요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">시그넷의 매니저는 엄격한 검증을 통과한 전문가들입니다. 부득이한 사유 시 협의 하에 변경은 가능하나, 보안 및 사생활 보호를 위해 사전 프로필은 제공하지 않습니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="clock" class="w-5"></i> 예식 시간 지연 시 대응은?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">정산이 완료되어 혼주님께 최종 인계될 때까지 자리를 지킵니다. 예상치 못한 홀 사정으로 인한 지연 상황 시에도 시그넷이 끝까지 책임지고 마무리합니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="pen-tool" class="w-5"></i> 식권 도장 날인 대행은?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">네, 가능합니다. 예약 시 요청사항에 남겨주시면 예식 전 매니저가 미리 도착하여 누락 없이꼼꼼하게 날인 업무를 수행해 드립니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-[#F9F8F7] text-[#1C1C1C] py-24 px-6 border-t border-[#E5E2DD]">
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+                <div class="w-full md:w-auto">
+                    <h2 class="font-serif-en text-4xl mb-6 tracking-wider text-[#A68A64]">SIGNET.</h2>
+                    <p class="text-xs md:text-sm text-gray-500 mb-8 uppercase tracking-widest leading-relaxed font-medium break-keep">Premium Wedding Concierge Service<br>Business License: 669-08-03025</p>
+                    <div class="mb-10 text-[10px] text-gray-400 max-w-md leading-loose font-light">
+                        <p class="font-bold mb-2 uppercase tracking-widest font-bold">Privacy Policy</p>
+                        <p class="break-keep">시그넷은 정보통신망법 및 개인정보보호법에 따라 수집된 정보를 예약 서비스 제공을 위한 목적으로만 수집하며, 예식 종료 후 24시간 이내에 지체 없이 파기합니다.</p>
+                    </div>
+                    <p class="text-[10px] md:text-xs text-gray-400 font-serif-en">© 2026 SIGNET. All Rights Reserved.</p>
+                </div>
+                <div class="flex flex-col gap-8 w-full md:w-auto">
+                    <div class="flex gap-8 justify-start md:justify-end text-gray-400">
+                        <a href="https://www.instagram.com/signet.wedding" target="_blank" rel="noopener noreferrer" class="hover:text-[#A68A64] transition transform hover:scale-110 cursor-pointer"><i data-lucide="instagram" class="w-8 h-8"></i></a>
+                        <!-- Kakao Link Restored -->
+                        <a href="https://pf.kakao.com/_ayrhX" target="_blank" rel="noopener noreferrer" class="hover:text-[#A68A64] transition transform hover:scale-110 cursor-pointer"><i data-lucide="message-circle" class="w-8 h-8"></i></a>
+                        <!-- Mailto Link Fixed -->
+                        <a href="mailto:signetwedding@naver.com" target="_blank" rel="noopener noreferrer" class="hover:text-[#A68A64] transition transform hover:scale-110 cursor-pointer"><i data-lucide="mail" class="w-8 h-8"></i></a>
+                    </div>
+                    <div class="text-right text-[10px] text-gray-400 font-serif-en tracking-widest uppercase leading-relaxed font-light">
+                        Instagram: @signet.wedding<br>
+                        Kakao: http://pf.kakao.com/_ayrhX(시그넷웨딩)<br>
+                        Email: <a href="mailto:signetwedding@naver.com" class="hover:text-[#A68A64]">signetwedding@naver.com</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Open Event Popup -->
+    <div id="modal-open-event" class="popup-modal">
+        <div class="p-8 text-center bg-[#FFFCF9]">
+            <p class="font-serif-en text-xs text-[#A68A64] tracking-[0.4em] uppercase mb-4 font-bold">Signet Promotion</p>
+            <h3 class="font-serif-ko text-2xl text-[#1C1C1C] mb-2 leading-tight font-bold">시그넷 할인 프로모션</h3>
+            <p class="text-[10px] text-gray-400 font-light mb-6 uppercase tracking-widest">All Stackable Promotion</p>
+            <div class="w-8 h-[1px] bg-[#E5E2DD] mx-auto mb-6"></div>
+            
+            <div class="space-y-3 mb-8 text-left max-w-xs mx-auto">
+                <div class="bg-white p-4 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm text-[#1C1C1C] mb-1">당일 계약</p>
+                        <p class="text-[10px] text-gray-500 font-light">상담 후 자정 전 확정 시</p>
+                    </div>
+                    <div class="text-[#A68A64] font-bold">-2만원</div>
+                </div>
+                <div class="bg-white p-4 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm text-[#1C1C1C] mb-1">짝꿍 추천</p>
+                        <p class="text-[10px] text-gray-500 font-light">내 코드 사용 시 (무제한)</p>
+                    </div>
+                    <div class="text-[#A68A64] font-bold">-1만원</div>
+                </div>
+                <div class="bg-white p-4 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm text-[#1C1C1C] mb-1">후기 작성</p>
+                        <p class="text-[10px] text-gray-500 font-light">블로그 및 웨딩 카페</p>
+                    </div>
+                    <div class="text-[#A68A64] font-bold">최대 -2만원</div>
+                </div>
+                <p class="text-[10px] text-gray-400 text-center mt-4 font-medium">* 모든 혜택은 중복 적용 가능합니다.</p>
+            </div>
+            
+            <button onclick="closeModal('open-event'); openModal('reservation');" class="btn-main py-4 text-xs w-full shadow-lg font-bold tracking-widest uppercase">Reserve Now</button>
+            <button onclick="closeModal('open-event')" class="w-full mt-3 py-3 border border-gray-200 text-gray-400 text-[10px] font-bold uppercase tracking-widest hover:border-[#A68A64] hover:text-[#A68A64] transition rounded-sm">Close</button>
+            
+            <div class="mt-4 text-left">
+                <label class="flex items-center gap-2 cursor-pointer text-[10px] text-gray-400"><input type="checkbox" id="dont-show-today" class="w-3 h-3 accent-[#1C1C1C]"> 오늘 하루 보지 않기</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Brochure Modal (Full Content Restored with Visual Ledger & Handover Forms) -->
+    <div id="modal-guide-brochure" class="modal-overlay z-[210]">
+        <div class="modal-content modal-xl">
+             <div class="p-6 border-b flex justify-between bg-white sticky top-0 z-10">
+                 <h3 class="font-serif-en text-xs tracking-widest text-[#1C1C1C] uppercase font-bold">Signet Service Standard</h3>
+                 <button onclick="closeModal('guide-brochure')"><i data-lucide="x" class="w-5 opacity-20"></i></button>
+             </div>
+             <div class="flex-1 overflow-y-auto custom-scroll bg-[#F9F8F7]">
+                 <div class="max-w-3xl mx-auto p-12 space-y-16">
+                     <div class="text-center">
+                         <p class="font-serif-en text-[#A68A64] text-xs tracking-[0.3em] uppercase mb-6 font-bold">Premium Concierge</p>
+                         <h2 class="font-serif-ko text-3xl md:text-4xl text-[#1C1C1C] leading-snug mb-8 break-keep">가장 완벽한 예식을 위한<br>단 하나의 기준, 시그넷</h2>
+                         <div class="w-10 h-[1px] bg-[#1C1C1C] mx-auto mb-8"></div>
+                         <p class="text-sm text-gray-600 font-light leading-loose break-keep">
+                             시그넷은 예식 당일 혼주님을 대신하여 축의대를 운영하고, 접수부터 정산까지의 과정을 수행하는 전문 컨시어지 서비스입니다. <br>
+                             검증된 전문가의 손길로 가장 빛나는 순간을 빈틈없이 완성하세요.
+                         </p>
+                     </div>
+                     <div class="grid md:grid-cols-2 gap-8">
+                         <div class="bg-white p-8 border border-[#E5E2DD] shadow-sm">
+                             <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#1C1C1C] border-b pb-3">1. 서비스 개요 및 범위</h4>
+                             <ul class="text-xs text-gray-600 space-y-4 font-light leading-relaxed">
+                                 <li class="flex items-start gap-2"><div class="w-1.5 h-1.5 bg-[#A68A64] rounded-full mt-1.5 shrink-0"></div> <span><strong>하객 맞이 및 접수:</strong> 하객 응대, 축의금 봉투 수령, 방명록 안내</span></li>
+                                 <li class="flex items-start gap-2"><div class="w-1.5 h-1.5 bg-[#A68A64] rounded-full mt-1.5 shrink-0"></div> <span><strong>식권 관리:</strong> 하객 식사 여부 확인, 식권 배부 및 수량 카운팅</span></li>
+                                 <li class="flex items-start gap-2"><div class="w-1.5 h-1.5 bg-[#A68A64] rounded-full mt-1.5 shrink-0"></div> <span><strong>정산 및 인계:</strong> 수령한 축의금 계수, 식권 사용 내역 정산, 물품 인계</span></li>
+                                 <li class="flex items-start gap-2"><div class="w-1.5 h-1.5 bg-[#A68A64] rounded-full mt-1.5 shrink-0"></div> <span><strong>기록 및 보고:</strong> 현장 수기 장부 작성, 결과 리포트(엑셀) 제공</span></li>
+                             </ul>
+                         </div>
+                         <div class="bg-white p-8 border border-[#E5E2DD] shadow-sm">
+                             <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#1C1C1C] border-b pb-3">2. 예식 당일 진행 절차</h4>
+                             <div class="space-y-6 pl-2 border-l border-gray-200 ml-2">
+                                 <div class="relative pl-6">
+                                     <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-white border-2 border-[#A68A64] rounded-full"></div>
+                                     <strong class="block text-xs font-bold text-[#A68A64] uppercase mb-1">D-Day -80min</strong>
+                                     <p class="text-xs font-bold text-[#1C1C1C]">매니저 도착 및 준비</p>
+                                     <p class="text-[10px] text-gray-500 mt-1">로비 도착, 동선 파악, 접수대 세팅. 식권/도장 등 물품 전달.</p>
+                                 </div>
+                                 <div class="relative pl-6">
+                                     <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-[#A68A64] rounded-full"></div>
+                                     <strong class="block text-xs font-bold text-[#A68A64] uppercase mb-1">D-Day -60min</strong>
+                                     <p class="text-xs font-bold text-[#1C1C1C]">접수대 운영 시작</p>
+                                     <p class="text-[10px] text-gray-500 mt-1">하객 맞이 시작. 축의금 수령 및 식권 배부. 봉투 보안 가방 보관.</p>
+                                 </div>
+                                 <div class="relative pl-6">
+                                     <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-gray-300 rounded-full"></div>
+                                     <strong class="block text-xs font-bold text-gray-400 uppercase mb-1">Ceremony</strong>
+                                     <p class="text-xs font-bold text-[#1C1C1C]">접수 마감 및 이동</p>
+                                     <p class="text-[10px] text-gray-500 mt-1">예식 시작 20~30분 후 하객 입장이 줄어들면 정산실로 이동.</p>
+                                 </div>
+                                 <div class="relative pl-6">
+                                     <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-gray-300 rounded-full"></div>
+                                     <strong class="block text-xs font-bold text-gray-400 uppercase mb-1">Finish</strong>
+                                     <p class="text-xs font-bold text-[#1C1C1C]">정산 및 인계</p>
+                                     <p class="text-[10px] text-gray-500 mt-1">보안 공간에서 정산 진행. 현금/장부/식권 인계 및 확인서 서명.</p>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+                     <div class="bg-[#FFFCF9] p-10 border border-[#A68A64]">
+                         <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#A68A64] text-center">3. 고객 필수 준비물 체크리스트</h4>
+                         <div class="grid md:grid-cols-2 gap-8">
+                             <div class="space-y-3">
+                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">Must Have</p>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 및 주차권:</strong> 예약실 수령 수량 및 번호 확인</span></div>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 도장:</strong> 도장 날인 필요 시 준비 (현장 대행 가능)</span></div>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>방명록 및 필기구:</strong> 예식장에서 제공하는지 확인해주세요.</span></div>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>인계자 지정:</strong> 정산 후 인계받으실 분(가족 등) 지정</span></div>
+                             </div>
+                             <div class="space-y-3">
+                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">Good to Know</p>
+                                 <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>식권 추가 발권:</strong> 부족 시 매니저가 혼주님께 알리고 요청드립니다.</p>
+                                 <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>지각 하객:</strong> 정산 종료 후 오신 하객 봉투는 별도로 전달해 드립니다.</p>
+                                 <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>화환 리본:</strong> 요청 시 화환 리본을 수거하여 챙겨드립니다.</p>
+                             </div>
+                         </div>
+                     </div>
+                     <div class="bg-white p-8 border border-[#E5E2DD] shadow-sm">
+                         <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#1C1C1C] border-b pb-3">4. 정산 및 시스템 안내</h4>
+                         <div class="space-y-4 font-light text-sm text-gray-600 leading-relaxed">
+                             <p><strong>• 정산 방식:</strong> 예식 종료 후 지정된 인수자 입회 하에 현금 계수 및 식권 정산을 진행합니다. 모든 내역은 수기 장부와 전자 리포트에 이중으로 기록됩니다.</p>
+                             <p><strong>• 바디캠 녹화:</strong> 투명하고 안전한 정산을 위해 정산 전 과정은 매니저가 착용한 바디캠으로 녹화되며, 분쟁 발생 시 증빙 자료로 활용됩니다.</p>
+                             <p><strong>• 마이라운지:</strong> 홈페이지의 'My Lounge'를 통해 실시간 예약 상태 확인, 정보 수정, 그리고 예식 후 결과 리포트 및 아카이브 영상 링크를 제공받으실 수 있습니다.</p>
+                         </div>
+                     </div>
+                     <div class="bg-white p-8 border border-[#E5E2DD] shadow-sm">
+                         <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#1C1C1C] border-b pb-3">5. [부록] 현장 사용 서식 예시</h4>
+                         <div class="space-y-4 font-light text-sm text-gray-600 leading-relaxed">
+                             <p>시그넷 웨딩은 현장에서 다음과 같은 자체 양식을 활용하여 정확하고 체계적인 업무를 수행합니다.</p>
+                             <ul class="list-disc pl-5 space-y-2 mt-2 text-xs">
+                                 <li><strong>서비스 인계 확인서:</strong> 정산 완료 후 총 축의금액, 식권 배부 및 잔여 수량, 인계 물품 내역을 기재하고 인수자의 서명을 받는 공식 문서입니다.</li>
+                                 <li><strong>축의금 수기 장부:</strong> 현장에서 하객 성함과 금액을 수기로 기록하는 장부로, 예식 직후 혼주님께 원본이 전달됩니다.</li>
+                             </ul>
+                             
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-4 border-t border-dashed">
+                                 <!-- 수기 장부 예시 -->
+                                 <div class="bg-[#F9F8F7] border border-[#E5E2DD] p-4 rounded-sm text-left">
+                                     <p class="text-[11px] font-bold text-center mb-3 text-[#A68A64] uppercase tracking-widest">[축의금 수기 장부 예시]</p>
+                                     <table class="w-full text-[10px] text-center border-collapse bg-white shadow-sm font-medium text-gray-700">
+                                         <thead><tr class="bg-gray-100 border-b"><th class="p-1.5 border-r font-bold">No.</th><th class="p-1.5 border-r font-bold">성명</th><th class="p-1.5 border-r font-bold">금액</th><th class="p-1.5 font-bold">식권</th></tr></thead>
+                                         <tbody>
+                                             <tr class="border-b"><td class="p-1.5 border-r text-gray-400">01</td><td class="p-1.5 border-r">홍길동</td><td class="p-1.5 border-r font-serif-en text-right pr-3">100,000</td><td class="p-1.5 text-gray-400">1</td></tr>
+                                             <tr class="border-b"><td class="p-1.5 border-r text-gray-400">02</td><td class="p-1.5 border-r">김철수</td><td class="p-1.5 border-r font-serif-en text-right pr-3">50,000</td><td class="p-1.5 text-gray-400">0</td></tr>
+                                             <tr class="border-b"><td class="p-1.5 border-r text-gray-400">03</td><td class="p-1.5 border-r">이영희</td><td class="p-1.5 border-r font-serif-en text-right pr-3">200,000</td><td class="p-1.5 text-gray-400">2</td></tr>
+                                             <tr><td class="p-1.5 border-r text-gray-400">04</td><td class="p-1.5 border-r">박민수</td><td class="p-1.5 border-r font-serif-en text-right pr-3">150,000</td><td class="p-1.5 text-gray-400">1</td></tr>
+                                         </tbody>
+                                     </table>
+                                 </div>
+                                 <!-- 인계 확인서 예시 -->
+                                 <div class="bg-white border-2 border-gray-200 p-5 rounded-sm relative shadow-sm text-left font-serif-ko">
+                                     <div class="absolute top-4 right-4 border border-red-400 text-red-400 text-[8px] px-2 py-1 rounded-sm font-bold transform rotate-[-15deg] opacity-70 tracking-widest">CONFIRMED</div>
+                                     <h5 class="text-[13px] font-bold text-center mb-4 border-b pb-3 text-[#1C1C1C]">서비스 인계 확인서</h5>
+                                     <div class="text-[10px] space-y-3 text-gray-600 font-light">
+                                         <div class="flex justify-between border-b border-dashed pb-1"><span>총 수령 축의금</span><span class="font-bold text-[#1C1C1C] font-serif-en text-[12px]">15,450,000 원</span></div>
+                                         <div class="flex justify-between border-b border-dashed pb-1"><span>수령 식권 수량</span><span class="font-serif-en">300 장</span></div>
+                                         <div class="flex justify-between border-b border-dashed pb-1"><span>배부 식권 수량</span><span class="font-serif-en">215 장</span></div>
+                                         <div class="flex justify-between border-b border-dashed pb-1"><span>잔여 식권 수량</span><span class="font-bold text-red-500 font-serif-en">85 장</span></div>
+                                     </div>
+                                     <div class="mt-5 text-[9px] text-right text-gray-500 leading-relaxed">
+                                         위 내역과 같이 현금 및 잔여 물품을<br>이상 없이 인수함.<br>
+                                         <span class="inline-block mt-2 font-bold text-[#1C1C1C] text-[11px]">인수자 : 이 서 영 (서명)</span>
+                                     </div>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+                     <div class="text-center mt-12 pt-8 border-t border-[#E5E2DD]">
+                         <p class="text-[11px] text-gray-400 leading-relaxed break-keep font-medium">
+                             * 본 안내서는 서비스 이해를 돕기 위한 요약본입니다.<br>자세한 문의는 카카오톡 @시그넷웨딩으로 문의 부탁드립니다.
+                         </p>
+                     </div>
+                 </div>
+             </div>
+             <div class="p-6 border-t bg-white text-center">
+                 <button onclick="closeModal('guide-brochure'); openModal('reservation');" class="btn-main py-4 text-xs shadow-lg w-full md:w-auto px-12 uppercase tracking-widest font-bold">Reserve Now</button>
+             </div>
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div id="modal-login" class="modal-overlay"><div class="modal-content" style="height:auto"><div class="p-4 text-right"><button onclick="closeModal('login')"><i data-lucide="x" class="opacity-30 w-5"></i></button></div><div class="p-10 pb-16 text-center"><h3 class="font-serif-ko text-2xl mb-10 font-medium">Signet Lounge</h3><div class="space-y-6 mb-10"><input id="loginName" class="input-line text-center text-sm" placeholder="성함 (신랑/신부님)"><input id="loginPhone" type="password" class="input-line text-center text-sm" placeholder="연락처 뒷 4자리 또는 비밀번호"></div><button onclick="handleLogin()" class="btn-main shadow-lg font-bold">ENTER LOUNGE</button></div></div></div>
+
+    <!-- My Lounge (고객 직접 확인/수정 UI 통합본 & 영상/장부/카운트 포함) -->
+    <div id="modal-client" class="modal-overlay">
+        <div class="modal-content">
+            <div class="p-5 border-b flex justify-between bg-white sticky top-0 z-20"><span class="text-xs font-bold text-[#A68A64] tracking-widest uppercase font-bold">My Lounge</span><button onclick="closeModal('client')"><i data-lucide="x" class="w-5 opacity-30"></i></button></div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-6 bg-[#FAFAFA]">
+                <!-- Status Badge -->
+                <div class="bg-white p-6 border shadow-sm text-center mb-6 rounded-sm">
+                    <h3 id="c-name-display" class="font-serif-ko text-2xl mb-2">-</h3>
+                    <div id="c-status-badge" class="inline-block px-4 py-1.5 bg-[#A68A64] bg-opacity-10 text-[10px] font-bold text-[#A68A64] border border-[#A68A64] rounded-full tracking-widest uppercase">Checking</div>
+                </div>
+                
+                <!-- Editable Information Panel -->
+                <div class="bg-white p-8 border shadow-sm space-y-6 rounded-sm mb-6">
+                    <h4 class="text-xs font-bold text-[#A68A64] uppercase tracking-widest border-b pb-2 font-bold">Reservation Info</h4>
+                    <div class="grid gap-4 font-light text-xs">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Client Name</label><input id="editName" class="input-line !py-2 !text-xs" placeholder="성함"></div>
+                            <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Partner Name</label><input id="editPartner" class="input-line !py-2 !text-xs" placeholder="배우자 성함"></div>
+                        </div>
+                        <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Contact</label><input id="editPhone" class="input-line !py-2 !text-xs" placeholder="연락처"></div>
+                        <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Wedding Venue</label><input id="editVenue" class="input-line !py-2 !text-xs" placeholder="웨딩홀 장소"></div>
+                        <div class="flex gap-2">
+                            <div class="flex-1"><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Wedding Date</label><input type="date" id="editDate" class="input-line !py-2 !text-xs"></div>
+                            <div class="w-24"><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Time</label><input id="editTime" class="input-line !py-2 !text-xs" placeholder="13:00"></div>
+                        </div>
+                        <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Invitation URL</label><input id="editInvitation" class="input-line !py-2 !text-xs" placeholder="모바일 청첩장 링크"></div>
+                        
+                        <div class="border-t border-dashed pt-4">
+                            <h4 class="text-[10px] font-bold text-[#A68A64] uppercase mb-4 font-bold">Logistics Info</h4>
+                            <div class="space-y-4">
+                                <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Recipient Info</label><input id="editRecipientInfo" class="input-line !py-2 !text-xs" placeholder="인계자 성함/관계"></div>
+                                <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Recipient Contact</label><input id="editRecipientPhone" class="input-line !py-2 !text-xs" placeholder="인계자 연락처"></div>
+                                <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Meal Ticket Method</label><input id="editMealMethod" class="input-line !py-2 !text-xs" placeholder="식권 전달 방식"></div>
+                                <div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Emergency Contact</label><input id="editEmergency" class="input-line !py-2 !text-xs" placeholder="비상 연락처"></div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-dashed pt-4">
+                            <label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Special Requests</label>
+                            <textarea id="editComments" class="input-line h-20 bg-gray-50 p-2 !text-xs" placeholder="추가 요청사항을 남겨주세요"></textarea>
+                        </div>
+                    </div>
+                    <button onclick="saveClientEdit()" class="btn-main !py-4 !text-xs tracking-widest font-bold w-full">Save All Changes</button>
+                </div>
+
+                <!-- Video / Ledger Display (Restored) -->
+                <div class="bg-white p-8 border shadow-sm rounded-sm mb-6">
+                    <h4 class="text-xs font-bold text-[#A68A64] uppercase tracking-widest border-b pb-2 font-bold mb-4">Service Results</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-[10px] text-gray-400 mb-1 uppercase font-bold tracking-wider">Archived Video</p>
+                            <div id="client-video-area" class="text-xs text-[#1C1C1C]"></div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-gray-400 mb-1 uppercase font-bold tracking-wider">Ledger File</p>
+                            <div id="client-ledger-area" class="text-xs text-[#1C1C1C]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Block -->
+                <div id="payment-card" class="hidden bg-white border-2 border-[#A68A64] p-6 mb-6 shadow-md rounded-sm">
+                    <h4 class="text-sm font-bold mb-4 text-[#A68A64] flex items-center gap-2 uppercase tracking-widest"><i data-lucide="credit-card" class="w-4"></i> Payment Info</h4>
+                    <div class="bg-[#F9F8F7] p-4 rounded mb-4 text-center">
+                        <p class="text-[10px] text-gray-400 mb-1 font-bold uppercase tracking-wider">Total Deposit</p>
+                        <p class="text-xl font-bold text-[#1C1C1C]" id="c-deposit-amount">- KRW</p>
+                    </div>
+                    <div class="text-[11px] text-gray-600 space-y-2 font-medium">
+                        <p class="flex justify-between"><span>Bank:</span> <span>우리은행</span></p>
+                        <p class="flex justify-between"><span>Account:</span> <span>1002-458-665389</span></p>
+                        <p class="flex justify-between"><span>Holder:</span> <span>정혜린</span></p>
+                    </div>
+                </div>
+
+                <!-- Assigned Team Block -->
+                <div id="manager-section-client" class="bg-white p-5 border shadow-sm mb-6 rounded-sm">
+                    <h4 class="text-xs font-bold mb-4 text-gray-400 flex items-center gap-2 uppercase tracking-widest font-bold"><i data-lucide="users" class="w-4"></i> Assigned Team</h4>
+                    <div id="c-managers-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Referral Code & Count (Restored) -->
+                <div class="bg-white p-6 border shadow-sm mb-6 text-center rounded-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-xs font-bold text-[#A68A64] uppercase tracking-widest font-bold">My Referral Code</h4>
+                        <button class="text-[10px] underline text-gray-400 font-bold uppercase" onclick="copyCode()">Copy</button>
+                    </div>
+                    <p id="c-code" class="text-xl font-sans tracking-[0.3em] bg-gray-50 p-4 border border-dashed text-[#1C1C1C] mb-4">-</p>
+                    <div class="bg-[#F9F8F7] p-3 rounded">
+                        <p class="text-[10px] text-gray-400 mb-1 font-bold uppercase tracking-wider">Referral Usage</p>
+                        <p class="text-xs font-bold text-[#A68A64]"><span id="c-referral-count" class="text-lg">0</span> 명이 내 코드를 사용했습니다!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Master Modal (Restored Admin Features) -->
+    <div id="modal-admin" class="modal-overlay">
+        <div class="modal-content admin-wide" style="background: var(--bg-paper);">
+            <div class="bg-white p-6 flex justify-between items-center border-b border-[#E5E2DD] shadow-sm">
+                <span class="font-serif-en text-lg tracking-widest text-[#1C1C1C] font-bold uppercase">Master System</span>
+                <button onclick="closeModal('admin')" class="text-xs font-bold text-gray-400 hover:text-[#A68A64] transition uppercase tracking-widest">Sign Out</button>
+            </div>
+            <div class="flex border-b text-[11px] font-bold text-gray-400 bg-white px-6">
+                <button onclick="setAdminTab('dash')" class="py-5 px-6 border-b-2 border-transparent transition-all text-[#A68A64] border-[#A68A64]" id="tab-dash">DASHBOARD</button>
+                <button onclick="setAdminTab('res')" class="py-5 px-6 border-b-2 border-transparent transition-all" id="tab-res">RESERVATIONS</button>
+                <button onclick="setAdminTab('mgr')" class="py-5 px-6 border-b-2 border-transparent transition-all" id="tab-mgr">MANAGERS</button>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-8">
+                <!-- Dashboard (Restored) -->
+                <div id="view-dash" class="space-y-10 animate-fadeIn">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                        <div class="bg-white p-6 border shadow-sm rounded-lg dash-card" onclick="filterByStatus('all')"><p class="text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-wider">Total</p><h3 class="text-3xl font-bold text-[#A68A64]" id="stat-total">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-blue-400 dash-card" onclick="filterByStatus('pending')"><p class="text-[10px] text-blue-500 mb-2 font-bold uppercase tracking-wider">New Request</p><h3 class="text-3xl font-bold" id="stat-pending">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-orange-400 dash-card" onclick="filterByStatus('awaiting_payment')"><p class="text-[10px] text-orange-500 mb-2 font-bold uppercase tracking-wider">Wait Pay</p><h3 class="text-3xl font-bold" id="stat-payment">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-green-400 dash-card" onclick="filterByStatus('confirmed')"><p class="text-[10px] text-green-600 mb-2 font-bold uppercase tracking-wider">Confirmed</p><h3 class="text-3xl font-bold" id="stat-confirmed">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-gray-300 dash-card" onclick="filterByStatus('completed')"><p class="text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-wider">History</p><h3 class="text-3xl font-bold" id="stat-completed">-</h3></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-10">
+                        <div class="bg-white p-8 border shadow-sm rounded-lg"><h4 class="text-xs font-bold mb-8 flex items-center gap-2 uppercase tracking-[0.2em] text-gray-400 border-b pb-4 font-bold">Recent Feed <span class="text-[10px] font-normal opacity-70 ml-2">(최근 활동)</span></h4><div id="dash-recent-list" class="space-y-5 font-light"></div></div>
+                        <div class="bg-[#FFF] p-10 border border-[#A68A64] border-opacity-20 shadow-sm rounded-lg relative overflow-hidden"><h4 class="text-xs font-bold mb-8 uppercase tracking-[0.2em] text-[#A68A64] font-bold">System Insights <span class="text-[10px] font-normal opacity-70 ml-2">(현황 통계)</span></h4><div class="space-y-8"><div class="flex justify-between items-end border-b border-[#F9F8F7] pb-4 font-light"><span class="text-sm text-gray-500">Payback Items (Wait)</span><span class="text-2xl font-bold" id="stat-payback-pending">-</span></div><div class="flex justify-between items-end border-b border-[#F9F8F7] pb-4 font-light"><span class="text-sm text-gray-500">Royal Plan Ratio</span><span class="text-2xl font-bold text-[#A68A64]" id="stat-royal-count">-</span></div><div class="flex justify-between items-end pb-4 font-light"><span class="text-sm text-gray-500">Staff Resources</span><span class="text-2xl font-bold" id="stat-mgr-count">-</span></div></div></div>
+                    </div>
+                    <!-- NEW ADMIN PASSWORD FEATURE -->
+                    <div class="bg-white p-8 border shadow-sm rounded-lg mt-6">
+                        <h4 class="text-xs font-bold mb-6 text-gray-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="lock" class="w-4"></i> System Settings</h4>
+                        <div class="flex gap-3 max-w-sm">
+                            <input type="password" id="newAdminPw" class="input-line !py-2 !text-xs flex-1 font-light" placeholder="새로운 관리자 비밀번호">
+                            <button onclick="changeAdminPassword()" class="bg-[#1C1C1C] text-white text-[10px] px-6 py-2 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition">변경</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Reservations (Restored Filter) -->
+                <div id="view-res" class="hidden space-y-6 animate-fadeIn">
+                    <div class="bg-white p-5 rounded-lg border flex gap-6 items-center sticky top-0 z-10 shadow-sm mb-6">
+                        <div class="flex-1 flex items-center gap-4"><i data-lucide="search" class="w-5 text-gray-300"></i><input type="text" id="adminSearch" onkeyup="filterReservations()" placeholder="Search..." class="w-full text-sm outline-none font-medium"></div>
+                        <div class="h-6 w-px bg-gray-200"></div>
+                        <select id="statusFilter" class="text-xs font-bold text-[#A68A64] bg-transparent outline-none uppercase tracking-widest cursor-pointer font-bold" onchange="filterReservations()">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="awaiting_payment">Wait Pay</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Done</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="deleted" class="text-red-500">Trash (Deleted)</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto bg-white rounded-lg border shadow-sm">
+                        <table class="admin-list-table">
+                            <thead class="bg-gray-50"><tr><th>Status</th><th>Date / Time</th><th>Name</th><th>Contact</th><th>Venue</th><th>Team</th><th class="text-center">Action</th></tr></thead>
+                            <tbody id="admin-res-grid"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Managers (Restored Edit/Schedule Panel) -->
+                <div id="view-mgr" class="hidden space-y-12 animate-fadeIn">
+                    <div class="bg-white p-12 border shadow-sm max-w-2xl mx-auto rounded-lg mb-10">
+                        <h4 class="text-xs font-bold uppercase tracking-[0.3em] text-[#A68A64] font-bold mb-6">Staff Enrollment</h4>
+                        <div class="grid grid-cols-2 gap-10 mb-8 font-light">
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Full Name</label><input type="text" id="newMgrName" class="input-line text-sm" placeholder="성함"></div>
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Team Name</label><select id="newMgrTeam" class="input-line text-sm"><option value="">Unassigned</option><option value="Premier">Premier</option><option value="Royal">Royal</option><option value="Noble">Noble</option><option value="Grace">Grace</option></select></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-10 mb-12 font-light">
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Age</label><input type="text" id="newMgrAge" class="input-line text-sm" placeholder="나이"></div>
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Contact</label><input type="text" id="newMgrPhone" class="input-line text-sm" placeholder="Phone"></div>
+                        </div>
+                        <button onclick="addNewManager()" class="btn-main text-xs py-5 tracking-[0.2em] hover:bg-[#A68A64] transition shadow-sm font-bold">REGISTER NEW STAFF</button>
+                    </div>
+                    <div class="border-t border-[#E5E2DD] pt-12">
+                        <h4 class="text-xl font-serif-ko text-center mb-10 font-bold">Team Concierge System</h4>
+                        <div class="grid md:grid-cols-4 gap-6 mb-10" id="teams-list-grid"></div>
+                        
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <!-- Team Members Detail -->
+                            <div class="bg-white p-8 border shadow-sm rounded-lg" id="team-members-panel">
+                                <h4 class="text-xs font-bold mb-6 text-gray-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="users" class="w-4"></i> Team Members</h4>
+                                <div id="team-members-list" class="space-y-4 text-sm text-gray-500 font-light">Select a team above.</div>
+                            </div>
+                            <!-- Team Assignments Schedule -->
+                            <div class="bg-white p-8 border shadow-sm rounded-lg" id="team-schedule-panel">
+                                <h4 class="text-xs font-bold mb-6 text-[#A68A64] uppercase tracking-widest flex items-center gap-2"><i data-lucide="calendar" class="w-4"></i> Assigned Schedule</h4>
+                                <div id="team-schedule-list" class="space-y-4 text-sm text-gray-500 font-light">Select a team above to view schedules.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Detail Modal (전체 정보 노출 & 영상,장부 링크 등록) -->
+    <div id="modal-admin-detail" class="modal-overlay z-[160]">
+        <div class="modal-content admin-wide p-10 md:p-14 overflow-y-auto bg-[#FAFAFA]">
+            <div class="flex justify-between items-start mb-12">
+                <div class="flex items-center gap-8"><span id="ad-status" class="text-[10px] px-5 py-2 border-2 rounded-full font-bold bg-white tracking-widest uppercase shadow-sm">STATUS</span><h3 id="ad-name" class="text-4xl font-serif-ko font-medium">-</h3></div>
+                <button onclick="closeModal('admin-detail')"><i data-lucide="x" class="w-10 h-10 opacity-20"></i></button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-16">
+                <div class="space-y-8">
+                    <!-- Customer Complete Form Display -->
+                    <div class="bg-white p-10 border shadow-sm rounded-lg">
+                        <h4 class="text-xs font-bold text-[#A68A64] mb-8 uppercase tracking-[0.2em] border-b pb-4 font-bold">Application Details</h4>
+                        <div id="admin-detail-full-info" class="space-y-4 text-sm font-light text-gray-600"></div>
+                    </div>
+                    <!-- Team Assign -->
+                    <div class="bg-white border border-[#E5E2DD] p-10 rounded-lg shadow-xl">
+                        <h4 class="text-xs font-bold text-[#A68A64] mb-8 uppercase tracking-[0.3em]">Team Assignment</h4>
+                        <div id="ad-assigned-team-display" class="mb-6 font-bold text-lg text-gray-700">Not Assigned</div>
+                        <div class="flex gap-3">
+                            <select id="ad-sel-team" class="input-line !py-2 !text-xs flex-1 font-light"><option value="">Select Team</option><option value="Premier">Team Premier</option><option value="Royal">Team Royal</option><option value="Noble">Team Noble</option><option value="Grace">Team Grace</option></select>
+                            <button onclick="assignTeamFromDetail()" class="bg-[#1C1C1C] text-white text-[10px] px-6 py-2 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition">Assign</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controls & Message Helper -->
+                <div class="space-y-8">
+                    <div class="bg-gray-50 p-8 border border-gray-200 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-gray-400 mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="message-square" class="w-4"></i> Message Helper</h4>
+                        <div class="flex gap-2">
+                            <button onclick="openMsgHelper('deposit')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Deposit Req</button>
+                            <button onclick="openMsgHelper('confirm')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Confirmed</button>
+                            <button onclick="openMsgHelper('result')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Result</button>
+                        </div>
+                    </div>
+
+                    <!-- Video & Ledger Link Inputs for Admin -->
+                    <div class="bg-gray-800 p-8 border border-gray-700 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-white mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="video" class="w-4"></i> Archive Video Link</h4>
+                        <input id="ad-video-link" class="w-full bg-gray-700 text-white border-none p-3 text-xs font-light outline-none rounded-sm mb-2" placeholder="URL Link">
+                        <button onclick="saveVideoLink()" class="w-full bg-gray-600 text-white text-[10px] py-3 rounded-sm font-bold uppercase tracking-widest hover:bg-[#A68A64] transition">Save Link</button>
+                    </div>
+                    <div class="bg-[#FFF8F0] p-8 border border-[#A68A64] border-opacity-30 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-[#A68A64] mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="file-text" class="w-4"></i> Ledger Link</h4>
+                        <input id="ad-ledger-link" class="w-full bg-white text-[#1C1C1C] border-none p-3 text-xs font-light outline-none rounded-sm mb-2" placeholder="URL Link">
+                        <button onclick="saveLedgerLink()" class="w-full bg-[#A68A64] text-white text-[10px] py-3 rounded-sm font-bold uppercase tracking-widest hover:bg-[#8B7355] transition">Save Ledger</button>
+                    </div>
+
+                    <div class="bg-white p-10 border shadow-sm rounded-lg relative">
+                        <h4 class="text-xs font-bold text-gray-400 mb-8 uppercase tracking-[0.2em] border-b pb-4 font-bold">Master Settlement Memo</h4>
+                        <textarea id="ad-memo" class="w-full h-32 bg-gray-50 border-none p-4 text-xs font-light outline-none rounded-sm" placeholder="내부 관리 메모..."></textarea>
+                        <button onclick="saveAdminMemo()" class="mt-4 w-full btn-main !py-3 !text-xs font-bold">Update Memo</button>
+                    </div>
+                    <div class="mt-8 flex gap-4">
+                        <button id="ad-btn-approve-master" onclick="approveReservation()" class="hidden btn-outline flex-1 py-6 uppercase font-bold tracking-widest">Approve</button>
+                        <button id="ad-btn-confirm-master" onclick="confirmPayment()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-green-800 border-none tracking-widest">Confirm Payment</button>
+                        <button id="ad-btn-complete-master" onclick="completeReservation()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-gray-700 border-none tracking-widest">Complete</button>
+                    </div>
+                    <div class="mt-4 text-right">
+                        <button id="ad-btn-delete-master" onclick="deleteReservation()" class="text-[10px] text-red-400 font-bold uppercase tracking-widest hover:text-red-600 transition underline">Delete Reservation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Helper Modal -->
+    <div id="modal-notification-helper" class="modal-overlay z-[210]">
+      <div class="bg-white p-8 rounded-sm shadow-2xl max-w-sm w-full m-auto relative">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-bold text-lg font-serif-ko">Send Notification</h3><button onclick="closeModal('notification-helper')"><i data-lucide="x" class="w-5 opacity-30"></i></button></div>
+        <textarea id="notif-msg-content" class="w-full h-40 p-4 border text-xs mb-4 rounded bg-[#FAFAFA] font-light leading-relaxed outline-none resize-none"></textarea>
+        <div class="flex gap-3"><button onclick="copyNotifMsg()" class="btn-outline flex-1 py-3 text-xs uppercase font-bold">Copy Text</button><a id="btn-send-sms" href="#" class="btn-main flex-1 py-3 text-xs text-center justify-center uppercase font-bold bg-[#A68A64] border-none text-white shadow-md">Send SMS</a></div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="modal-success" class="modal-overlay"><div class="bg-white p-12 rounded-sm shadow-2xl text-center max-w-xs w-full m-auto relative"><div class="w-16 h-16 bg-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-white shadow-lg"><i data-lucide="heart" class="w-8 h-8"></i></div><h3 class="font-serif-ko text-xl mb-4 font-bold break-keep">결혼을 진심으로<br>축하드립니다</h3><p class="text-xs text-gray-500 mb-10 leading-loose break-keep">예약 신청이 정상적으로 접수되었습니다.<br>30분 이내에 담당자가 확인 후 확정 안내를 도와드리겠습니다.</p><button onclick="closeModal('success')" class="btn-outline w-full text-xs tracking-widest uppercase font-bold">Close</button></div></div>
+
+    <!-- Custom Alert -->
+    <div id="modal-custom-alert" class="modal-overlay z-[200]"><div class="bg-white p-10 rounded-sm shadow-2xl text-center max-w-xs w-full m-auto"><p id="custom-alert-msg" class="text-sm text-gray-700 mb-8 leading-relaxed font-medium break-keep">알림</p><button onclick="closeModal('custom-alert')" class="btn-main w-full py-3 text-xs tracking-widest uppercase font-bold">Confirm</button></div></div>
+    <div id="modal-custom-confirm" class="modal-overlay z-[200]"><div class="bg-white p-10 rounded-sm shadow-2xl text-center max-w-xs w-full m-auto"><p id="custom-confirm-msg" class="text-sm text-gray-700 mb-8 leading-relaxed font-medium break-keep">확인</p><div class="flex gap-3"><button id="btn-confirm-cancel" class="btn-outline flex-1 py-3 text-xs uppercase font-bold">Cancel</button><button id="btn-confirm-ok" class="btn-main flex-1 py-3 text-xs uppercase font-bold">Ok</button></div></div></div>
+
+    <!-- Reservation Wizard (Full Original Inputs Restored) -->
+    <div id="modal-reservation" class="modal-overlay">
+        <div class="modal-content">
+            <div class="p-6 border-b flex justify-between bg-white sticky top-0 z-10"><h3 class="font-serif-en text-xs tracking-widest text-[#1C1C1C] uppercase font-bold">Premium Signet Reservation</h3><button onclick="closeModal('reservation')"><i data-lucide="x" class="w-5 opacity-20"></i></button></div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-8 pb-24">
+                <div class="max-w-sm mx-auto">
+                    <!-- Step 1 -->
+                    <div id="res-step-1" class="step-sect block animate-fadeIn">
+                        <h4 class="font-serif-ko text-2xl mb-10 font-medium">Customer Profile <span class="text-sm text-gray-400 font-normal ml-2">(신청자 정보)</span></h4>
+                        <div class="space-y-8 font-light">
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest">Client Name (신랑/신부님 성함)<span class="required-mark">*</span></label><input type="text" id="userName" class="input-line" placeholder="예: 이서준"></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest">Partner Name (배우자 성함)<span class="required-mark">*</span></label><input type="text" id="partnerNameInput" class="input-line" placeholder="예: 최유진"></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest">Mobile Contact<span class="required-mark">*</span></label><input type="tel" id="userPhone" class="input-line" placeholder="010-0000-0000"></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-3 uppercase font-bold tracking-widest">Wedding Side</label><div class="flex gap-2"><label class="flex-1 border p-4 text-center text-xs cursor-pointer rounded-sm has-[:checked]:bg-black has-[:checked]:text-white transition"><input type="radio" name="side" value="신랑측" class="hidden" checked>신랑측</label><label class="flex-1 border p-4 text-center text-xs cursor-pointer rounded-sm has-[:checked]:bg-black has-[:checked]:text-white transition"><input type="radio" name="side" value="신부측" class="hidden">신부측</label><label class="flex-1 border p-4 text-center text-xs cursor-pointer rounded-sm has-[:checked]:bg-black has-[:checked]:text-white transition"><input type="radio" name="side" value="양가 통합" class="hidden">양가 통합</label></div></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Inflow Path (유입 경로)</label><select id="referralSource" class="input-line text-sm"><option value="인스타그램">인스타그램</option><option value="네이버 블로그">네이버 블로그</option><option value="웨딩 커뮤니티">웨딩 커뮤니티</option><option value="지인 추천">지인 추천</option><option value="기타">기타</option></select></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest">Referral Code (짝꿍 코드)</label><div class="flex gap-2"><input type="text" id="inputJjakgungCode" class="input-line flex-1 uppercase text-sm" placeholder="지인 코드 입력 (선택)"><button onclick="checkJjakgungCode()" class="bg-[#1C1C1C] text-white text-[10px] px-4 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition shadow-md">Check</button></div><p id="jjakgungCheckMsg" class="text-[10px] mt-2 font-medium hidden"></p></div>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div id="res-step-2" class="step-sect hidden">
+                         <h4 class="font-serif-ko text-2xl mb-10 font-medium">Event Detail <span class="text-sm text-gray-400 font-normal ml-2">(예식 상세 정보)</span></h4>
+                         <div class="space-y-8 font-light">
+                             <div><label class="block text-[10px] text-[#A68A64] mb-3 uppercase font-bold font-bold">Service Level <span class="text-[9px] font-normal opacity-70 ml-1">(상품 선택)</span></label><div class="flex gap-2"><label class="flex-1 border p-5 text-center cursor-pointer rounded-sm has-[:checked]:bg-gray-100 transition"><input type="radio" name="servicePlan" value="basic" class="hidden" checked onchange="togglePickupUI()"><span class="block font-bold text-xs mb-1 uppercase">Standard Basic</span><span class="text-[10px] text-gray-400">400,000</span></label><label class="flex-1 border p-5 text-center cursor-pointer rounded-sm has-[:checked]:bg-gray-100 transition"><input type="radio" name="servicePlan" value="royal" class="hidden" onchange="togglePickupUI()"><span class="block font-bold text-xs mb-1 text-[#A68A64] uppercase font-bold">Royal VIP</span><span class="text-[10px] text-gray-400">700,000</span></label></div></div>
+                             
+                             <div id="pickup-options" class="hidden bg-[#FFFCF9] border border-dashed border-[#A68A64] p-5 space-y-4 rounded-sm">
+                                 <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="pickupRequest" class="w-4 h-4 accent-[#A68A64]" onchange="toggleMakeupUI()"><span class="text-[11px] font-bold text-[#A68A64]">VIP 벤티 픽업 서비스를 신청합니다.</span></label>
+                                 <div id="makeup-address-box" class="hidden"><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold">Pickup Address (메이크업샵)<span class="required-mark">*</span></label><input type="text" id="makeupAddress" class="input-line text-xs font-light" placeholder="메이크업샵 출발 주소"></div>
+                                 <div id="passenger-box" class="hidden mt-2"><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold">Passenger Info (탑승자 정보)</label><input type="text" id="pickupPassengers" class="input-line text-xs font-light" placeholder="예: 신랑, 신부, 헬퍼이모님"></div>
+                                 <div class="border-t border-[#E5E2DD] mt-4 pt-4"><p class="text-[10px] text-gray-400 mb-2 uppercase font-bold">Royal Signature Options</p><label class="flex items-center gap-2 cursor-pointer mb-2"><input type="checkbox" id="optClover" class="w-3 h-3 accent-[#A68A64]" checked><span class="text-[11px] text-gray-600">웰컴 키즈 기프트 (네잎클로버) 포함</span></label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="optPolaroid" class="w-3 h-3 accent-[#A68A64]" checked><span class="text-[11px] text-gray-600">엔딩 폴라로이드 서비스 포함</span></label></div>
+                             </div>
+
+                             <div class="grid grid-cols-2 gap-4"><div class="col-span-2"><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold font-bold">Wedding Venue (예식 장소)<span class="required-mark">*</span></label><input type="text" id="venue" class="input-line" placeholder="예: 신라호텔 다이너스티홀"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold font-bold">Ceremony Type</label><select id="weddingType" class="input-line text-sm font-light"><option value="분리예식(뷔페)">분리예식(뷔페)</option><option value="동시예식(코스)">동시예식(코스)</option><option value="야외/하우스">야외/하우스</option></select></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold font-bold">Interval</label><select id="eventInterval" class="input-line text-sm font-light"><option value="60분">60분</option><option value="70분">70분</option><option value="80분">80분</option><option value="90분">90분</option><option value="120분+">120분+</option></select></div></div>
+                             <div class="grid grid-cols-2 gap-4"><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold font-bold">Wedding Date (날짜)<span class="required-mark">*</span></label><input type="date" id="eventDate" class="input-line w-full text-sm font-light"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold font-bold">Time (시간)<span class="required-mark">*</span></label><input type="text" id="eventTime" class="input-line w-full text-sm font-light" placeholder="13:00"></div></div>
+                             <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Mobile Invitation Link (모바일 청첩장)<span class="required-mark">*</span></label><input type="url" id="invitationLink" class="input-line text-xs font-light" placeholder="https://..."></div>
+                         </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div id="res-step-3" class="step-sect hidden">
+                        <h4 class="font-serif-ko text-2xl mb-10 font-medium">Finalizing <span class="text-sm text-gray-400 font-normal ml-2">(최종 확인)</span></h4>
+                        <div class="space-y-8 font-light">
+                            <div class="bg-white p-6 border border-[#A68A64] rounded-sm shadow-sm"><label class="block text-[10px] text-[#A68A64] mb-4 uppercase font-bold tracking-widest font-bold">Discount Options <span class="text-[9px] font-normal opacity-70 ml-1">(할인 신청)</span></label><div class="space-y-3"><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discSameDay" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">당일 계약 할인 신청 (2만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discReview" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">후기 작성 할인 신청 (최대 2만원 페이백)</span></label><p class="text-[10px] text-gray-400 mt-2">* 짝꿍 할인은 1단계에서 코드를 입력하면 자동 적용됩니다.</p></div></div>
+                            <div class="bg-gray-50 p-6 border rounded-sm shadow-sm"><label class="block text-[10px] text-[#A68A64] mb-4 uppercase font-bold tracking-widest font-bold">Signet Checklist <span class="text-[9px] font-normal opacity-70 ml-1">(체크리스트)</span></label><div class="space-y-4"><label class="flex items-center gap-4 cursor-pointer"><input type="checkbox" id="stampRequest" class="w-4 h-4 accent-black"><span class="text-xs text-gray-600 font-medium break-keep">식권 도장 날인 대행이 필요합니다.</span></label><label class="flex items-center gap-4 cursor-pointer"><input type="checkbox" id="earlyPhoto" class="w-4 h-4 accent-black"><span class="text-xs text-gray-600 font-medium break-keep">원판 선촬영이 예정된 예식입니다.</span></label><div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Meal Ticket Distribution</label><input type="text" id="mealMethod" class="input-line text-xs" placeholder="예: 홀 식권 사용, 별도 지참 등"></div></div></div>
+                            <div class="grid grid-cols-2 gap-6"><div class="col-span-2"><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Recipient Info (성함 및 관계)<span class="required-mark">*</span></label><input type="text" id="recipientInfo" class="input-line text-sm" placeholder="예: 신랑 누나 이서영"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Recipient Tel<span class="required-mark">*</span></label><input type="tel" id="recipientPhone" class="input-line text-xs" placeholder="연락처"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Emergency Tel<span class="required-mark">*</span></label><input type="tel" id="emergencyPhone" class="input-line text-xs" placeholder="비상 시 연락처"></div></div>
+                            <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Special Requests <span class="text-[9px] font-normal opacity-70 ml-1">(요청 사항)</span></label><textarea id="comments" class="input-line text-xs min-h-[100px] py-3 font-light" placeholder="시그넷 매니저에게 전달할 특이사항을 자유롭게 남겨주세요."></textarea></div>
+                            <div class="bg-gray-50 p-6 border text-left rounded-sm"><div class="h-20 overflow-y-auto border-b border-gray-200 mb-3 p-2 bg-white text-[10px] text-gray-400 font-light leading-relaxed custom-scroll"><strong>[개인정보 수집 및 이용 동의]</strong><br>1. 수집 목적: 시그넷 서비스 예약 및 상담 등 제공.<br>2. 수집 항목: 성명, 연락처, 예식일시 등 정보.<br>3. 보유 및 이용 기간: <strong>서비스 종료 후 24시간 이내 파기.</strong><br>4. 동의 거부 권리: 거부 시 서비스 이용 제한.</div><label class="flex gap-4 cursor-pointer items-start"><input type="checkbox" id="privacyAgree" class="mt-1 w-4 h-4 accent-black shrink-0"><span class="text-[11px] text-gray-500 leading-relaxed font-medium break-keep"><strong>[필수] 개인정보 수집 및 이용에 동의합니다.</strong></span></label></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-8 border-t bg-white">
+                <div id="btn-nav-group" class="flex gap-4"><button id="btn-back-step" onclick="prevStep()" class="btn-outline w-1/3 uppercase font-bold hidden">Back</button><button id="btn-next" onclick="nextStep()" class="btn-main flex-1 shadow-xl font-bold">Proceed</button></div>
+                <div id="btn-submit-group" class="hidden flex gap-4 animate-fadeIn"><button onclick="prevStep()" class="btn-outline w-1/3 uppercase font-bold">Back</button><button onclick="submitReservation()" class="btn-main flex-1 shadow-xl font-bold">Submit Request</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, query, orderBy, where, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDuzFEE53Mi_rw_o1JGo_cWhhaPbipKWIg", authDomain: "ggotgilmosim.firebaseapp.com", projectId: "ggotgilmosim", storageBucket: "ggotgilmosim.firebasestorage.app", messagingSenderId: "78582321970", appId: "1:78582321970:web:3e9a941e71ea48d827fd2b", measurementId: "G-6P35TH5LLW" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => { if (!user) signInAnonymously(auth); });
+
+        window.db = db; window.doc = doc; window.updateDoc = updateDoc; window.collection = collection; window.addDoc = addDoc; window.getDoc = getDoc; window.getDocs = getDocs; window.onSnapshot = onSnapshot; window.query = query; window.where = where; window.serverTimestamp = serverTimestamp; window.setDoc = setDoc;
+    </script>
+
+    <script>
+        // --- 1. Petal Animation ---
+        function createPetal() { 
+            const container = document.getElementById('petal-container'); 
+            if(!container) return; 
+            const petal = document.createElement('div'); 
+            petal.classList.add('petal'); 
+            petal.style.left = Math.random() * 100 + 'vw'; 
+            petal.style.animationDuration = Math.random() * 6 + 10 + 's'; 
+            container.appendChild(petal); 
+            setTimeout(() => petal.remove(), 16000); 
+        }
+        setInterval(createPetal, 550);
+
+        window.onload = function() { 
+            lucide.createIcons(); 
+            // Popup Handling
+            const today = new Date().toISOString().split('T')[0]; 
+            const storedDate = localStorage.getItem('signet_popup_hidden_date'); 
+            if(storedDate !== today) { setTimeout(() => { document.getElementById('modal-open-event').classList.add('active'); }, 1000); }
+        };
+
+        window.closePopup = function() {
+            const checkbox = document.getElementById('dont-show-today'); 
+            if(checkbox && checkbox.checked) { 
+                const today = new Date().toISOString().split('T')[0]; 
+                localStorage.setItem('signet_popup_hidden_date', today); 
+            }
+            document.getElementById('modal-open-event')?.classList.remove('active');
+        }
+
+        window.openModal = function(id) { document.body.style.overflow = 'hidden'; document.getElementById('modal-'+id)?.classList.add('active'); }
+        window.closeModal = function(id) { document.body.style.overflow = ''; document.getElementById('modal-'+id)?.classList.remove('active'); }
+
+        let currentResId = null; let currentClientData = null; let allReservations = []; let managersData = []; let currentStep = 1;
+
+        // Login Logic
+        window.handleLogin = async function() {
+            const name = document.getElementById('loginName')?.value.trim();
+            const inputVal = document.getElementById('loginPhone')?.value.trim();
+            if(!name || !inputVal) return showCustomAlert("정보를 입력해주세요.");
+            
+            if(name === 'root') { 
+                try { 
+                    const docRef = window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'config', 'adminSettings'); 
+                    const docSnap = await window.getDoc(docRef); 
+                    const adminPw = docSnap.exists() && docSnap.data().password ? docSnap.data().password : '1123'; 
+                    if(inputVal === adminPw) { closeModal('login'); openModal('admin'); initAdmin(); return; } 
+                } catch(e) { 
+                    if(inputVal === '1123') { closeModal('login'); openModal('admin'); initAdmin(); return; } 
+                } 
+                showCustomAlert("관리자 정보가 일치하지 않습니다."); return; 
+            } 
+            
+            try {
+                const q = window.query(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations'), window.where('name', '==', name));
+                const snap = await window.getDocs(q);
+                let found = null;
+                snap.forEach(doc => { 
+                    const d = doc.data(); 
+                    if (d.password && d.password === inputVal) { found = { id: doc.id, ...d }; } 
+                    else if (d.phone && d.phone.endsWith(inputVal)) { found = { id: doc.id, ...d }; } 
+                });
+                
+                if(found) { 
+                    currentResId = found.id; currentClientData = found; 
+                    updateClientLoungeUI(); closeModal('login'); openModal('client'); 
+                } else showCustomAlert("정보를 찾을 수 없습니다.");
+            } catch(e) { console.error(e); showCustomAlert("통신 오류가 발생했습니다."); }
+        }
+
+        // My Lounge UI Update
+        window.updateClientLoungeUI = async function() {
+            const f = currentClientData;
+            document.getElementById('c-name-display').innerText = `${f.name || '고객'}님`;
+            document.getElementById('editName').value = f.name || '';
+            document.getElementById('editPartner').value = f.partnerName || '';
+            document.getElementById('editPhone').value = f.phone || '';
+            document.getElementById('editVenue').value = f.venue || '';
+            document.getElementById('editDate').value = f.date || '';
+            document.getElementById('editTime').value = f.time || '';
+            document.getElementById('editInvitation').value = f.invitationLink || '';
+            document.getElementById('editRecipientInfo').value = f.recipientInfo || '';
+            document.getElementById('editRecipientPhone').value = f.recipientPhone || '';
+            document.getElementById('editEmergency').value = f.emergencyPhone || '';
+            document.getElementById('editMealMethod').value = f.mealMethod || '';
+            document.getElementById('editComments').value = f.comments || '';
+            document.getElementById('c-status-badge').innerText = (f.status || 'pending').toUpperCase();
+            
+            // Payment Card Logic
+            if(f.status === 'confirmed' || f.status === 'awaiting_payment' || f.status === 'completed') {
+                document.getElementById('payment-card').classList.remove('hidden');
+                setText('c-deposit-amount', (f.depositAmount || (f.servicePlan === 'royal' ? 700000 : 400000)).toLocaleString() + " KRW");
+            } else {
+                document.getElementById('payment-card').classList.add('hidden');
+            }
+
+            // Video & Ledger Link Display
+            const videoArea = document.getElementById('client-video-area');
+            const ledgerArea = document.getElementById('client-ledger-area');
+            if(videoArea) videoArea.innerHTML = f.videoArchiveLink ? `<a href="${f.videoArchiveLink}" target="_blank" rel="noopener noreferrer" class="underline text-blue-500 font-medium">영상 확인하기</a>` : '<span class="text-gray-400 font-light">업로드 대기중</span>';
+            if(ledgerArea) ledgerArea.innerHTML = f.ledgerLink ? `<a href="${f.ledgerLink}" target="_blank" rel="noopener noreferrer" class="underline text-blue-500 font-medium">장부 다운로드</a>` : '<span class="text-gray-400 font-light">업로드 대기중</span>';
+            
+            // Manager List
+            const ml = document.getElementById('c-managers-list');
+            if(f.assignedTeam) { ml.innerHTML = `<div class="bg-gray-50 p-4 border rounded font-bold text-xs text-gray-700 shadow-sm border-[#A68A64]">Team ${f.assignedTeam}</div>`; } 
+            else { ml.innerHTML = `<p class="text-[10px] text-gray-400 italic">배정 프로세스 진행 중입니다.</p>`; } 
+            
+            setText('c-code', f.myJjakgungCode || '-');
+
+            // Referral Count Logic
+            try {
+                if(f.myJjakgungCode) {
+                    const refQ = window.query(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations'), window.where('jjakgungCodeInput', '==', f.myJjakgungCode));
+                    const refSnap = await window.getDocs(refQ);
+                    const countEl = document.getElementById('c-referral-count');
+                    if(countEl) countEl.innerText = refSnap.size;
+                }
+            } catch(e) {}
+
+            lucide.createIcons();
+        }
+
+        window.saveClientEdit = async function() {
+            if(!currentResId) return;
+            const data = { 
+                name: document.getElementById('editName').value, 
+                partnerName: document.getElementById('editPartner').value, 
+                phone: document.getElementById('editPhone').value, 
+                venue: document.getElementById('editVenue').value, 
+                date: document.getElementById('editDate').value, 
+                time: document.getElementById('editTime').value, 
+                invitationLink: document.getElementById('editInvitation').value, 
+                recipientInfo: document.getElementById('editRecipientInfo').value, 
+                recipientPhone: document.getElementById('editRecipientPhone').value, 
+                emergencyPhone: document.getElementById('editEmergency').value, 
+                mealMethod: document.getElementById('editMealMethod').value, 
+                comments: document.getElementById('editComments').value 
+            };
+            try { 
+                await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), data); 
+                showCustomAlert("정보가 정상적으로 저장되었습니다."); 
+                Object.assign(currentClientData, data); 
+                updateClientLoungeUI(); 
+            } catch(e) { console.error(e); showCustomAlert("저장 중 오류가 발생했습니다."); }
+        }
+
+        // Admin Setting Tabs
+        window.setAdminTab = function(tab) { 
+            const dash = document.getElementById('view-dash'); if(dash) dash.style.display = (tab==='dash'?'block':'none'); 
+            const res = document.getElementById('view-res'); if(res) res.style.display = (tab==='res'?'block':'none'); 
+            const mgr = document.getElementById('view-mgr'); if(mgr) mgr.style.display = (tab==='mgr'?'block':'none'); 
+            const tabs = ['dash', 'res', 'mgr']; 
+            tabs.forEach(t => { 
+                const el = document.getElementById('tab-'+t); 
+                if(el) { 
+                    if(t === tab) { el.classList.add('text-[#A68A64]', 'border-[#A68A64]'); el.classList.remove('text-gray-400', 'border-transparent'); } 
+                    else { el.classList.remove('text-[#A68A64]', 'border-[#A68A64]'); el.classList.add('text-gray-400', 'border-transparent'); } 
+                } 
+            }); 
+        }
+
+        // Admin Overview
+        window.initAdmin = function() {
+            window.onSnapshot(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations'), (snap) => {
+                allReservations = []; 
+                let counts = { total: 0, pending: 0, payment: 0, confirmed: 0, completed: 0, royal: 0 };
+                
+                snap.forEach(d => {
+                    const r = { id: d.id, ...d.data() }; 
+                    allReservations.push(r);
+                    if(r.status !== 'deleted') counts.total++;
+                    if(r.status === 'pending') counts.pending++;
+                    if(r.status === 'awaiting_payment') counts.payment++;
+                    if(r.status === 'confirmed') counts.confirmed++;
+                    if(r.status === 'completed') counts.completed++;
+                    if(r.servicePlan === 'royal') counts.royal++;
+                });
+                
+                // Sort by Date
+                allReservations.sort((a,b) => new Date(a.date) - new Date(b.date));
+                
+                // Update Dashboard Stats
+                document.getElementById('stat-total').innerText = counts.total;
+                document.getElementById('stat-pending').innerText = counts.pending;
+                document.getElementById('stat-payment').innerText = counts.payment;
+                document.getElementById('stat-confirmed').innerText = counts.confirmed;
+                document.getElementById('stat-completed').innerText = counts.completed;
+                
+                // Update Insights
+                const royalRatio = counts.total > 0 ? Math.round((counts.royal / counts.total) * 100) : 0;
+                document.getElementById('stat-royal-count').innerText = royalRatio + "%";
+                
+                // Generate Recent Feed (last 5)
+                const feedEl = document.getElementById('dash-recent-list');
+                feedEl.innerHTML = allReservations.slice(-5).reverse().map(r => 
+                    `<div class="flex justify-between items-center border-b border-gray-50 pb-2 cursor-pointer hover:bg-gray-100 transition px-2 rounded-sm" onclick="openAdminDetail('${r.id}')"><span class="font-bold text-xs text-gray-700">${r.name || '고객'}님 예약</span><span class="text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded">${(r.status || 'pending').toUpperCase()}</span></div>`
+                ).join('');
+                
+                filterReservations();
+            });
+
+            window.onSnapshot(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'managers'), (snap) => { 
+                managersData = []; snap.forEach(d => managersData.push({ id: d.id, ...d.data() })); 
+                document.getElementById('stat-mgr-count').innerText = managersData.length + " 명";
+                renderTeamsView();
+            });
+        }
+        
+        window.filterByStatus = function(status) { 
+            const statusFilterEl = document.getElementById('statusFilter'); 
+            if(statusFilterEl) statusFilterEl.value = status; 
+            window.setAdminTab('res'); 
+            window.filterReservations(); 
+        }
+
+        window.filterReservations = function() {
+            const term = document.getElementById('adminSearch')?.value.toLowerCase() || ""; 
+            const statusFilter = document.getElementById('statusFilter')?.value || 'all'; 
+            const grid = document.getElementById('admin-res-grid'); grid.innerHTML = "";
+            
+            allReservations.forEach(r => { 
+                let matchStatus = false; 
+                if (statusFilter === 'deleted') matchStatus = (r.status === 'deleted'); 
+                else if (statusFilter === 'all') matchStatus = (r.status !== 'deleted'); 
+                else matchStatus = (r.status === statusFilter); 
+                
+                if(matchStatus && ((r.name && r.name.toLowerCase().includes(term)) || (r.phone && r.phone.includes(term)))) { 
+                    let stClass = 'status-pending'; 
+                    if(r.status === 'confirmed') stClass = 'status-confirmed'; 
+                    else if(r.status === 'completed') stClass = 'status-completed'; 
+                    else if(r.status === 'cancelled') stClass = 'status-cancelled'; 
+                    else if(r.status === 'deleted') stClass = 'status-deleted'; 
+                    else if(r.status === 'awaiting_payment') stClass = 'status-awaiting';
+                    
+                    grid.innerHTML += `<tr onclick="openAdminDetail('${r.id}')"><td><span class="status-badge ${stClass}">${r.status}</span></td><td>${r.date} ${r.time}</td><td>${r.name}</td><td>${r.phone}</td><td>${r.venue}</td><td>${r.assignedTeam || '-'}</td><td class="text-center"><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></td></tr>`; 
+                } 
+            });
+            lucide.createIcons();
+        }
+
+        // Managers Rendering Logic with Team Schedules Restored
+        window.renderTeamsView = function() { 
+            const teamNames = ['Premier', 'Royal', 'Noble', 'Grace']; 
+            const container = document.getElementById('teams-list-grid'); if(!container) return; 
+            container.innerHTML = ""; 
+            teamNames.forEach(team => { 
+                const members = managersData.filter(m => m.teamName === team); 
+                container.innerHTML += `<div class="bg-white p-6 border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition" onclick="renderTeamDetails('${team}')"><h4 class="font-serif-en text-xl font-bold mb-2 text-gray-800">Team ${team}</h4><p class="text-xs text-gray-400 uppercase tracking-widest">${members.length} Members</p></div>`; 
+            }); 
+        }
+        
+        window.renderTeamDetails = function(teamName) { 
+            // Render Members list & add functionality
+            const membersPanel = document.getElementById('team-members-list'); 
+            if(membersPanel) {
+                const members = managersData.filter(m => m.teamName === teamName); 
+                const unassigned = managersData.filter(m => !m.teamName);
+                let html = ""; 
+                if(members.length > 0) { 
+                    members.forEach(m => { html += `<div class="flex justify-between items-center bg-gray-50 p-3 rounded border border-gray-100"><span class="font-bold text-gray-700">${m.name} <span class="text-[9px] font-normal text-gray-400">(${m.phone})</span></span><button onclick="deleteManagerFromModal('${m.id}')" class="text-[9px] text-red-300 hover:text-red-500 uppercase font-bold">Remove</button></div>`; }); 
+                } else { html += `<p class="text-xs italic opacity-50">No members assigned.</p>`; } 
+                
+                html += `<div class="mt-6 pt-4 border-t border-dashed"><p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Add Member</p><div class="flex gap-2"><select id="team-add-select" class="input-line text-xs flex-1"><option value="">Select Unassigned</option>${unassigned.map(u => `<option value="${u.id}">${u.name} (${u.age}세)</option>`).join('')}</select><button onclick="addManagerToTeamBtn('${teamName}')" class="bg-[#1C1C1C] text-white text-[10px] px-4 py-2 rounded font-bold uppercase hover:bg-[#A68A64] transition">Add</button></div></div>`;
+                
+                membersPanel.innerHTML = html; 
+            }
+
+            // Render Assigned Team Schedule (팀별 배정일정)
+            const schedulePanel = document.getElementById('team-schedule-list');
+            if(schedulePanel) {
+                const assignedRes = allReservations.filter(r => r.assignedTeam === teamName && !['cancelled', 'deleted'].includes(r.status));
+                assignedRes.sort((a,b) => new Date(a.date) - new Date(b.date));
+                
+                let schHtml = "";
+                if(assignedRes.length > 0) {
+                    assignedRes.forEach(r => {
+                        schHtml += `<div class="bg-gray-50 p-3 rounded border border-gray-100 cursor-pointer hover:border-[#A68A64] transition" onclick="openAdminDetail('${r.id}')">
+                            <p class="font-bold text-xs text-gray-800 mb-1">${r.date} ${r.time}</p>
+                            <p class="text-[10px] text-gray-500">${r.venue} | ${r.name}님</p>
+                        </div>`;
+                    });
+                } else {
+                    schHtml = `<p class="text-xs italic opacity-50">No upcoming schedules.</p>`;
+                }
+                schedulePanel.innerHTML = schHtml;
+            }
+        }
+        
+        window.addManagerToTeamBtn = async function(teamName) {
+            const val = document.getElementById('team-add-select')?.value; 
+            if(val && teamName) { 
+                try {
+                    await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'managers', val), { teamName: teamName }); 
+                    showCustomAlert("팀 배정이 완료되었습니다.");
+                } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+            } 
+        }
+
+        window.addNewManager = async function() { 
+            const name = document.getElementById('newMgrName').value; 
+            const team = document.getElementById('newMgrTeam').value; 
+            const age = document.getElementById('newMgrAge').value; 
+            const phone = document.getElementById('newMgrPhone').value; 
+            if(!name || !age || !phone) return showCustomAlert("필수 정보를 입력해주세요."); 
+            try { 
+                await window.addDoc(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'managers'), { name, teamName: team, age, phone, createdAt: window.serverTimestamp() }); 
+                showCustomAlert("스탭 등록이 완료되었습니다."); 
+                document.getElementById('newMgrName').value = ''; document.getElementById('newMgrAge').value = ''; document.getElementById('newMgrPhone').value = ''; 
+            } catch(e) { console.error(e); showCustomAlert("오류가 발생했습니다."); } 
+        }
+
+        window.deleteManagerFromModal = async function(id) {
+            if(await showCustomConfirm("정말로 삭제하시겠습니까?")) {
+                try {
+                    await window.deleteDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'managers', id));
+                    showCustomAlert("삭제되었습니다.");
+                } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+            }
+        }
+
+        // Admin Detail Modal
+        window.openAdminDetail = function(id) {
+            const r = allReservations.find(x => x.id === id);
+            if(!r) return;
+            currentResId = id;
+            document.getElementById('ad-name').innerText = r.name || '알수없음';
+            document.getElementById('ad-status').innerText = (r.status || 'pending').toUpperCase();
+            setVal('ad-memo', r.internalMemo || '');
+            setVal('ad-video-link', r.videoArchiveLink || '');
+            setVal('ad-ledger-link', r.ledgerLink || '');
+            document.getElementById('ad-assigned-team-display').innerText = r.assignedTeam ? `Team ${r.assignedTeam}` : 'Not Assigned';
+            
+            const infoGrid = document.getElementById('admin-detail-full-info');
+            const mapList = [
+                { l: "Partner", v: r.partnerName }, { l: "Phone", v: r.phone }, { l: "Side", v: r.side },
+                { l: "Venue", v: r.venue }, { l: "Date/Time", v: `${r.date} ${r.time}` },
+                { l: "Plan", v: r.servicePlan }, { l: "Type", v: r.weddingType }, { l: "Interval", v: r.eventInterval },
+                { l: "Invitation", v: r.invitationLink }, { l: "Referral", v: r.referralSource },
+                { l: "Ref Code", v: r.jjakgungCodeInput },
+                { l: "Stamp Req", v: r.stampRequest ? "YES" : "NO" }, { l: "Early Photo", v: r.earlyPhoto ? "YES" : "NO" },
+                { l: "Meal Method", v: r.mealMethod }, { l: "Recipient", v: r.recipientInfo },
+                { l: "Recipient Tel", v: r.recipientPhone }, { l: "Emergency", v: r.emergencyPhone },
+                { l: "Pickup", v: r.pickupRequested ? "YES" : "NO" }, { l: "Makeup Addr", v: r.makeupAddress },
+                { l: "Passengers", v: r.pickupPassengers }, { l: "Requests", v: r.comments },
+                { l: "Discounts", v: `SameDay: ${r.discounts?.sameDay ? "O" : "X"}, Review: ${r.discounts?.review ? "O" : "X"}` }
+            ];
+
+            infoGrid.innerHTML = mapList.map(item => `
+                <div class="flex justify-between border-b border-gray-100 pb-2">
+                    <span class="font-bold text-[10px] text-gray-400 uppercase w-1/3 shrink-0">${item.l}</span>
+                    <span class="flex-1 text-right break-all">${item.v || '-'}</span>
+                </div>
+            `).join('');
+
+            ['ad-btn-approve-master', 'ad-btn-confirm-master', 'ad-btn-complete-master'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            if(r.status === 'pending') document.getElementById('ad-btn-approve-master').classList.remove('hidden');
+            else if(r.status === 'awaiting_payment') document.getElementById('ad-btn-confirm-master').classList.remove('hidden');
+            else if(r.status === 'confirmed') document.getElementById('ad-btn-complete-master').classList.remove('hidden');
+            
+            openModal('admin-detail');
+        }
+
+        window.assignTeamFromDetail = async function() {
+            if(!currentResId) return;
+            const team = document.getElementById('ad-sel-team').value;
+            if(!team) return showCustomAlert("팀을 선택해주세요.");
+            try {
+                await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { assignedTeam: team });
+                showCustomAlert(`Team ${team}으로 배정되었습니다.`);
+                document.getElementById('ad-assigned-team-display').innerText = `Team ${team}`;
+            } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+        }
+
+        window.saveVideoLink = async function() {
+            if(!currentResId) return;
+            const val = document.getElementById('ad-video-link').value;
+            await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { videoArchiveLink: val });
+            showCustomAlert("영상 링크가 저장되었습니다.");
+        }
+        window.saveLedgerLink = async function() {
+            if(!currentResId) return;
+            const val = document.getElementById('ad-ledger-link').value;
+            await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { ledgerLink: val });
+            showCustomAlert("장부 링크가 저장되었습니다.");
+        }
+
+        // Reservation Wizard Steps
+        window.togglePickupUI = function() { 
+            const isRoyal = document.querySelector('input[name="servicePlan"]:checked')?.value === 'royal';
+            document.getElementById('pickup-options')?.classList.toggle('hidden', !isRoyal); 
+        }
+        window.toggleMakeupUI = function() { 
+            const checked = document.getElementById('pickupRequest')?.checked; 
+            document.getElementById('makeup-address-box')?.classList.toggle('hidden', !checked); 
+            document.getElementById('passenger-box')?.classList.toggle('hidden', !checked); 
+        }
+        
+        function generateJjakgungCode() { return "SG" + Math.random().toString(36).substring(2, 6).toUpperCase(); }
+        
+        window.checkJjakgungCode = async function() {
+            const code = document.getElementById('inputJjakgungCode')?.value.trim().toUpperCase(); const msgEl = document.getElementById('jjakgungCheckMsg');
+            if(!code) { if(msgEl) { msgEl.innerText = "코드를 입력해 주세요."; msgEl.className = "text-[10px] mt-2 font-medium text-red-400 block"; } return; }
+            try { 
+                const q = window.query(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations'), window.where('myJjakgungCode', '==', code)); 
+                const snap = await window.getDocs(q); 
+                if(!snap.empty) { 
+                    const referrer = snap.docs[0].data(); const name = referrer.name; const maskedName = name.length > 2 ? name.substring(0, 1) + '*' + name.substring(2) : name.substring(0, 1) + '*'; 
+                    msgEl.innerText = `Verified: ${maskedName}님의 코드입니다.`; msgEl.className = "text-[10px] mt-2 font-medium text-blue-500 block"; 
+                    window.verifiedReferralCode = code; 
+                } else { 
+                    msgEl.innerText = "존재하지 않는 코드입니다."; msgEl.className = "text-[10px] mt-2 font-medium text-red-400 block"; window.verifiedReferralCode = null; 
+                } 
+            } catch(e) { console.error(e); }
+        }
+
+        function validateStep(step) {
+            let missing = [];
+            if (step === 1) { 
+                if (!document.getElementById('userName')?.value.trim()) missing.push("성함"); 
+                if (!document.getElementById('userPhone')?.value.trim()) missing.push("연락처"); 
+            } else if (step === 2) { 
+                if (!document.getElementById('venue')?.value.trim()) missing.push("예식 장소"); 
+                if (!document.getElementById('eventDate')?.value) missing.push("예식 날짜"); 
+                if (!document.getElementById('invitationLink')?.value.trim()) missing.push("청첩장 링크"); 
+                const plan = document.querySelector('input[name="servicePlan"]:checked')?.value; 
+                const pickup = document.getElementById('pickupRequest')?.checked; 
+                if ((plan === 'royal' && pickup) && !document.getElementById('makeupAddress')?.value.trim()) missing.push("메이크업샵 주소"); 
+            } else if (step === 3) { 
+                if (!document.getElementById('recipientInfo')?.value.trim()) missing.push("인계자 정보"); 
+                if (!document.getElementById('recipientPhone')?.value.trim()) missing.push("인계자 연락처"); 
+                if (!document.getElementById('emergencyPhone')?.value.trim()) missing.push("비상 연락처"); 
+                if (!document.getElementById('privacyAgree')?.checked) missing.push("개인정보 수집 동의"); 
+            }
+            if (missing.length > 0) { showCustomAlert("입력해 주세요:\n" + missing.join(", ")); return false; } 
+            return true;
+        }
+
+        window.nextStep = function() {
+            if(!validateStep(currentStep)) return;
+            if(currentStep === 1) { 
+                document.getElementById('res-step-1').classList.add('hidden');
+                document.getElementById('res-step-2').classList.remove('hidden');
+                document.getElementById('btn-back-step').classList.remove('hidden');
+                currentStep = 2;
+            } else if(currentStep === 2) {
+                document.getElementById('res-step-2').classList.add('hidden');
+                document.getElementById('res-step-3').classList.remove('hidden');
+                document.getElementById('btn-nav-group').classList.add('hidden');
+                document.getElementById('btn-submit-group').classList.remove('hidden');
+                currentStep = 3;
+            }
+        }
+        
+        window.prevStep = function() {
+            if(currentStep === 2) {
+                document.getElementById('res-step-2').classList.add('hidden');
+                document.getElementById('res-step-1').classList.remove('hidden');
+                document.getElementById('btn-back-step').classList.add('hidden');
+                currentStep = 1;
+            } else if(currentStep === 3) {
+                document.getElementById('res-step-3').classList.add('hidden');
+                document.getElementById('res-step-2').classList.remove('hidden');
+                document.getElementById('btn-nav-group').remove('hidden');
+                document.getElementById('btn-submit-group').classList.add('hidden');
+                currentStep = 2;
+            }
+        }
+
+        window.submitReservation = async function() {
+            if(!validateStep(3)) return;
+            const data = {
+                name: document.getElementById('userName').value,
+                partnerName: document.getElementById('partnerNameInput').value,
+                phone: document.getElementById('userPhone').value,
+                side: document.querySelector('input[name="side"]:checked').value,
+                referralSource: document.getElementById('referralSource').value,
+                jjakgungCodeInput: (window.verifiedReferralCode === document.getElementById('inputJjakgungCode').value.trim().toUpperCase()) ? window.verifiedReferralCode : '',
+                venue: document.getElementById('venue').value,
+                weddingType: document.getElementById('weddingType').value,
+                eventInterval: document.getElementById('eventInterval').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                invitationLink: document.getElementById('invitationLink').value,
+                servicePlan: document.querySelector('input[name="servicePlan"]:checked').value,
+                pickupRequested: document.getElementById('pickupRequest')?.checked || false,
+                makeupAddress: document.getElementById('makeupAddress')?.value || '',
+                pickupPassengers: document.getElementById('pickupPassengers')?.value || '',
+                royalOptions: { clover: document.getElementById('optClover')?.checked || false, polaroid: document.getElementById('optPolaroid')?.checked || false },
+                stampRequest: document.getElementById('stampRequest').checked,
+                earlyPhoto: document.getElementById('earlyPhoto').checked,
+                mealMethod: document.getElementById('mealMethod').value,
+                recipientInfo: document.getElementById('recipientInfo').value,
+                recipientPhone: document.getElementById('recipientPhone').value,
+                emergencyPhone: document.getElementById('emergencyPhone').value,
+                comments: document.getElementById('comments').value,
+                myJjakgungCode: generateJjakgungCode(),
+                status: 'pending',
+                createdAt: window.serverTimestamp(),
+                discounts: { sameDay: document.getElementById('discSameDay').checked, review: document.getElementById('discReview').checked }
+            };
+            try {
+                await window.addDoc(window.collection(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations'), data);
+                closeModal('reservation'); openModal('success');
+            } catch(e) {
+                console.error(e);
+                showCustomAlert("예약 신청 중 오류가 발생했습니다.");
+            }
+        }
+
+        // Utils
+        function setText(id, text) { const el = document.getElementById(id); if (el) el.innerText = text || '-'; }
+        function setVal(id, text) { const el = document.getElementById(id); if (el) el.value = text || ''; }
+
+        window.showCustomConfirm = function(msg) { 
+            return new Promise((resolve) => { 
+                document.getElementById('custom-confirm-msg').innerText = msg; 
+                openModal('custom-confirm'); 
+                const ok = document.getElementById('btn-confirm-ok'); 
+                const cancel = document.getElementById('btn-confirm-cancel'); 
+                const nOk = ok.cloneNode(true); const nCancel = cancel.cloneNode(true); 
+                ok.parentNode.replaceChild(nOk, ok); cancel.parentNode.replaceChild(nCancel, cancel); 
+                nOk.onclick = () => { closeModal('custom-confirm'); resolve(true); }; 
+                nCancel.onclick = () => { closeModal('custom-confirm'); resolve(false); }; 
+            }); 
+        }
+        window.showCustomAlert = function(msg) { document.getElementById('custom-alert-msg').innerText = msg; openModal('custom-alert'); }
+        window.copyCode = function() { navigator.clipboard.writeText(document.getElementById('c-code').innerText); showCustomAlert("복사되었습니다."); }
+        
+        window.openMsgHelper = function(type) {
+            const r = allReservations.find(x => x.id === currentResId);
+            let msg = "";
+            const planName = r.servicePlan === 'royal' ? 'Royal VIP' : 'Standard Basic';
+            const price = r.servicePlan === 'royal' ? '700,000' : '400,000';
+            
+            if(type === 'deposit') msg = `[Signet] 예약 승인 안내\n\n안녕하세요 ${r.name} 신랑/신부님, 시그넷 웨딩입니다.\n요청하신 예식이 정상적으로 접수되었습니다. 아래 계좌로 예약금을 입금해주시면 최종 확정됩니다.\n\n- 상품: ${planName}\n- 금액: ${price}원\n- 계좌: 우리은행 1002-458-665389 정혜린\n\n감사합니다.`;
+            else if(type === 'confirm') msg = `[Signet] 예약 확정 안내\n\n안녕하세요 ${r.name}님, 입금이 확인되어 예약이 최종 확정되었습니다.\n- 일시: ${r.date} ${r.time}\n- 장소: ${r.venue}\n\n예식 3일 전 전담 매니저 배정 후 안내드리겠습니다. 감사합니다.`;
+            else if(type === 'result') msg = `[Signet] 서비스 완료 안내\n\n안녕하세요 ${r.name}님, 오늘 예식 서비스가 완료되었습니다. 최종 결과 리포트와 기록은 'My Lounge'에서 확인 가능합니다.\n\n결혼을 진심으로 축하드립니다.`;
+            
+            document.getElementById('notif-msg-content').value = msg;
+            const phone = r.phone.replace(/[^0-9]/g, '');
+            const ua = navigator.userAgent.toLowerCase();
+            document.getElementById('btn-send-sms').href = `sms:${phone}${ua.indexOf('iphone') > -1 ? '&' : '?'}body=${encodeURIComponent(msg)}`;
+            openModal('notification-helper');
+        }
+        
+        window.copyNotifMsg = function() { document.getElementById('notif-msg-content').select(); document.execCommand('copy'); showCustomAlert("메시지가 복사되었습니다."); }
+        window.approveReservation = async function() { await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { status: 'awaiting_payment' }); closeModal('admin-detail'); }
+        window.confirmPayment = async function() { await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { status: 'confirmed' }); closeModal('admin-detail'); }
+        window.completeReservation = async function() { await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { status: 'completed' }); closeModal('admin-detail'); }
+        window.saveAdminMemo = async function() { const val = document.getElementById('ad-memo').value; await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { internalMemo: val }); showCustomAlert("저장 완료"); }
+        
+        window.deleteReservation = async function() {
+            if(await showCustomConfirm("정말로 이 예약 건을 삭제하시겠습니까?\n삭제된 건은 휴지통(Trash)으로 이동됩니다.")) {
+                try {
+                    await window.updateDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'reservations', currentResId), { status: 'deleted' });
+                    closeModal('admin-detail');
+                    showCustomAlert("삭제되었습니다.");
+                } catch(e) {
+                    console.error(e);
+                    showCustomAlert("오류가 발생했습니다.");
+                }
+            }
+        }
+        
+        window.changeAdminPassword = async function() {
+            const newPw = document.getElementById('newAdminPw')?.value.trim();
+            if(!newPw) return showCustomAlert("새 비밀번호를 입력해주세요.");
+            if(await showCustomConfirm("관리자 비밀번호를 변경하시겠습니까?")) {
+                try {
+                    await window.setDoc(window.doc(window.db, 'artifacts', 'kkotgilmosim-v11', 'public', 'data', 'config', 'adminSettings'), { password: newPw }, { merge: true });
+                    showCustomAlert("비밀번호가 성공적으로 변경되었습니다.");
+                    document.getElementById('newAdminPw').value = '';
+                } catch(e) {
+                    console.error(e);
+                    showCustomAlert("비밀번호 변경 중 오류가 발생했습니다.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
