@@ -206,6 +206,8 @@
                         <li class="flex items-start gap-3"><i data-lucide="clock-4" class="w-4 mt-0.5 text-[#A68A64] shrink-0"></i><span class="break-keep">예식 80분 전, 여유 있게 도착</span></li>
                         <li class="flex items-start gap-3"><i data-lucide="infinity" class="w-4 mt-0.5 text-[#A68A64] shrink-0"></i><span class="break-keep">인계가 끝날 때까지 시간 제한 없음, 추가 요금 없음</span></li>
                         <li class="flex items-start gap-3"><i data-lucide="calendar-heart" class="w-4 mt-0.5 text-[#A68A64] shrink-0"></i><span class="break-keep">날짜마다 한 쌍만, 예약되면 그 날은 마감</span></li>
+                        <li class="flex items-start gap-3"><i data-lucide="calendar-clock" class="w-4 mt-0.5 text-[#A68A64] shrink-0"></i><span class="break-keep">원하는 날짜를 72시간 동안 무료로 잡아 두는 가예약</span></li>
+                        <li class="flex items-start gap-3"><i data-lucide="user-check" class="w-4 mt-0.5 text-[#A68A64] shrink-0"></i><span class="break-keep">예식 30일 전 담당 팀장 지정, 미리 인사드려요</span></li>
                     </ul>
                 </div>
                 <div class="bg-white border border-[#E5E2DD] rounded-sm shadow-sm p-6 md:p-8">
@@ -259,8 +261,8 @@
                 <div class="grid md:grid-cols-3 gap-8 lg:gap-16">
                     <div class="text-center p-10 bg-[#fff] border border-[#E5E2DD] hover:shadow-lg transition group rounded-sm">
                         <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] shadow-sm group-hover:scale-110 transition"><i data-lucide="heart" class="w-8 h-8"></i></div>
-                        <h3 class="font-bold text-xl md:text-2xl mb-6 font-serif-ko break-keep">전원 부부 대표진 운영</h3>
-                        <p class="text-sm md:text-base text-gray-500 leading-loose break-keep font-light">외부 아르바이트 인력 없이, 본인 예식을 치른 경험이 있는 부부 대표들이 의기투합하여 직접 팀을 이루어 운영합니다. 내 가족의 행사처럼, 가장 책임감 있는 모습으로 함께합니다.</p>
+                        <h3 class="font-bold text-xl md:text-2xl mb-6 font-serif-ko break-keep">부부 대표가 만든 기준</h3>
+                        <p class="text-sm md:text-base text-gray-500 leading-loose break-keep font-light">본인 예식을 치러 본 부부 대표가 서비스 기준을 만들고, 그 기준으로 교육받은 전담 팀장이 예식을 맡습니다. 내 가족의 행사처럼, 가장 책임감 있는 모습으로 함께합니다.</p>
                     </div>
                     <div class="text-center p-10 bg-[#fff] border border-[#E5E2DD] hover:shadow-lg transition group rounded-sm">
                         <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] shadow-sm group-hover:scale-110 transition"><i data-lucide="shield-check" class="w-8 h-8"></i></div>
@@ -288,13 +290,13 @@
                     <div class="hidden md:block absolute top-8 left-0 w-full h-[1px] bg-[#E5E2DD] -z-0"></div>
                     <div class="relative z-10 group">
                         <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">1</div>
-                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">예약 및 배정</h4>
-                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">상담 후 예약 확정,<br>전담 매니저 배정</p>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">예약 및 확정</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">72시간 무료 가예약,<br>계약금 입금 시 확정</p>
                     </div>
                     <div class="relative z-10 group">
                         <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">2</div>
-                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">사전 체크</h4>
-                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">예식 3일 전,<br>준비물 및 동선 확인</p>
+                        <h4 class="font-bold text-lg md:text-xl mb-3 text-[#333]">팀장 지정 · 사전 체크</h4>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed font-light break-keep">예식 30일 전 담당 팀장 지정,<br>사전 통화로 동선 확인</p>
                     </div>
                     <div class="relative z-10 group">
                         <div class="w-16 h-16 bg-white border border-[#A68A64] rounded-full flex items-center justify-center mx-auto mb-8 text-[#A68A64] text-xl font-sans shadow-sm">3</div>
@@ -369,9 +371,9 @@
                         </div>
                         <div class="bg-[#FFF] border border-[#E5E2DD] p-7 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
                             <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="clock" class="w-5"></i></div>
-                            <h4 class="font-bold text-lg mb-2 text-[#1C1C1C]">당일 계약</h4>
+                            <h4 class="font-bold text-lg mb-2 text-[#1C1C1C]">날짜 확정 할인</h4>
                             <div class="text-2xl font-bold text-[#A68A64] mb-4">- 20,000<span class="text-sm font-light text-gray-400">원</span></div>
-                            <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">상담 당일 자정 전까지<br>계약금을 입금하여 확정 시</p>
+                            <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">72시간 가예약 기간 안에<br>계약금을 입금하여 확정 시</p>
                         </div>
                         <div class="bg-[#FFF] border border-[#E5E2DD] p-7 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
                             <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="moon" class="w-5"></i></div>
@@ -409,7 +411,7 @@
                     </div>
                     <div class="max-w-4xl mx-auto mt-2 bg-[#F9F8F7] p-6 rounded-sm text-left border border-transparent">
                         <div class="flex flex-col space-y-2">
-                            <p class="text-[11px] md:text-xs text-gray-500 leading-relaxed font-medium break-keep flex items-start gap-2"><i data-lucide="info" class="w-3.5 shrink-0 mt-0.5"></i> <span>얼리버드 · 당일 계약 · 비수기 평일 · 추천받은 분 할인은 잔금 정산 시 선 차감되며, 내 코드를 지인이 사용한 짝꿍 추천 · 계약 인증 · 후기 작성 혜택은 예식 후 페이백 형태로 일괄 지급됩니다.</span></p>
+                            <p class="text-[11px] md:text-xs text-gray-500 leading-relaxed font-medium break-keep flex items-start gap-2"><i data-lucide="info" class="w-3.5 shrink-0 mt-0.5"></i> <span>얼리버드 · 날짜 확정 · 비수기 평일 · 추천받은 분 할인은 잔금 정산 시 선 차감되며, 내 코드를 지인이 사용한 짝꿍 추천 · 계약 인증 · 후기 작성 혜택은 예식 후 페이백 형태로 일괄 지급됩니다.</span></p>
                             <p class="text-[11px] md:text-xs text-gray-500 leading-relaxed font-medium break-keep flex items-start gap-2"><i data-lucide="layers" class="w-3.5 shrink-0 mt-0.5"></i> <span>모든 할인은 중복 적용되며, 한 계약당 할인 합계는 최대 100,000원입니다.</span></p>
                             <p class="text-[11px] md:text-xs text-gray-400 leading-relaxed font-light break-keep flex items-start gap-2"><i data-lucide="alert-circle" class="w-3.5 shrink-0 mt-0.5"></i> <span>할인 혜택은 계약 유지 시 유효하며, 개인 사정으로 인한 취소 시 정가 기준으로 위약금이 산정됩니다.</span></p>
                         </div>
@@ -440,7 +442,7 @@
                         <div class="absolute -right-4 -top-4 text-gray-50 opacity-10"><i data-lucide="heart-handshake" class="w-32 h-32"></i></div>
                         <p class="text-sm text-gray-300 mb-8 font-serif-en italic uppercase tracking-widest font-bold">Trust & Sincerity...</p>
                         <p class="text-base text-gray-500 leading-loose break-keep font-serif-ko mb-8 font-light">
-                            시그넷은 100% 본인 예식 경험이 있는 부부 대표진이 직접 운영합니다.<br><br>
+                            시그넷은 본인 예식을 치러 본 부부 대표가 만든 서비스입니다.<br><br>
                             누구보다 그 마음을 잘 알기에, 단순한 대행이 아닌 내 가족의 행사라는 마음으로 가장 책임감 있게 예식의 품격을 완성하겠습니다.
                         </p>
                         <div class="flex items-center gap-4 border-t pt-6">
@@ -460,6 +462,14 @@
                 </div>
                 <div class="grid md:grid-cols-2 gap-x-16 gap-y-12">
                     <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="calendar-clock" class="w-5"></i> 가예약이 무엇인가요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">하루 한 팀만 모시기 때문에, 원하시는 날짜를 72시간 동안 무료로 잡아 두실 수 있어요. 그 안에 계약금을 입금하시면 확정되고 날짜 확정 할인 2만원이 적용됩니다. 72시간이 지나면 날짜는 자동으로 풀립니다.</p>
+                    </div>
+                    <div class="group">
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="calendar-sync" class="w-5"></i> 예식일이 바뀌면 어떻게 하나요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">예식 30일 전까지 1회 무료로 날짜를 변경해 드려요. 바꾸실 날짜가 비어 있어야 하며, 카카오톡 채널로 말씀해 주세요.</p>
+                    </div>
+                    <div class="group">
                         <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="map-pin" class="w-5"></i> 서비스 가능 지역은?</p>
                         <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">서울, 인천, 경기(수도권) 전 지역 가능합니다. 그 외 지역은 최상의 서비스 품질 관리를 위해 추후 안정화 단계에서 오픈할 예정입니다.</p>
                     </div>
@@ -472,8 +482,8 @@
                         <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">예식 종료 후 정산실 등 안전한 장소에서 혼주님 입회 하에 실물을 계수합니다. 상호 확인 후 인계 서명을 진행하며, 정산의 전 과정은 투명하게 기록됩니다.</p>
                     </div>
                     <div class="group">
-                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="shield-check" class="w-5"></i> 매니저 변경이 가능한가요?</p>
-                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">시그넷의 매니저는 엄격한 검증을 통과한 전문가들입니다. 부득이한 사유 시 협의 하에 변경은 가능하나, 보안 및 사생활 보호를 위해 사전 프로필은 제공하지 않습니다.</p>
+                        <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="shield-check" class="w-5"></i> 담당 매니저는 언제 정해지나요?</p>
+                        <p class="text-sm md:text-base text-gray-500 pl-8 leading-relaxed font-light break-keep">담당 팀장은 예식 30일 전에 지정되어 미리 인사드리고 사전 통화로 준비를 함께합니다. 부득이한 사유가 있으면 협의 하에 변경할 수 있습니다.</p>
                     </div>
                     <div class="group">
                         <p class="font-bold text-base md:text-lg mb-4 text-[#1C1C1C] flex items-center gap-3 transition group-hover:text-[#A68A64] break-keep"><i data-lucide="clock" class="w-5"></i> 예식 시간 지연 시 대응은?</p>
@@ -537,8 +547,8 @@
                 </div>
                 <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
                     <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">당일 계약</p>
-                        <p class="text-[10px] text-gray-500 font-light">상담 후 자정 전 확정 시</p>
+                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">날짜 확정</p>
+                        <p class="text-[10px] text-gray-500 font-light">가예약 72시간 안 계약 시</p>
                     </div>
                     <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-2만원</div>
                 </div>
@@ -648,17 +658,18 @@
                          </div>
                      </div>
                      <div class="bg-[#FFFCF9] p-10 border border-[#A68A64]">
-                         <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#A68A64] text-center">3. 고객 필수 준비물 체크리스트</h4>
+                         <h4 class="font-serif-ko text-xl font-bold mb-6 text-[#A68A64] text-center">3. 준비물 안내 (시그넷이 챙겨요)</h4>
                          <div class="grid md:grid-cols-2 gap-8">
                              <div class="space-y-3">
-                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">Must Have</p>
-                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 및 주차권:</strong> 예약실 수령 수량 및 번호 확인</span></div>
-                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 도장:</strong> 도장 날인 필요 시 준비 (현장 대행 가능)</span></div>
-                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>방명록 및 필기구:</strong> 예식장에서 제공하는지 확인해주세요.</span></div>
-                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>인계자 지정:</strong> 정산 후 인계받으실 분(가족 등) 지정</span></div>
+                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">고객님은 이것만</p>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 및 주차권:</strong> 예식장 예약실에서 받으신 그대로 전달</span></div>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>식권 도장:</strong> 날인이 필요한 경우만 (날인은 현장 대행)</span></div>
+                                 <div class="flex items-start gap-3"><input type="checkbox" checked disabled class="mt-1 accent-[#A68A64]"><span class="text-xs text-gray-600"><strong>인계자 지정:</strong> 정산 후 인계받으실 분(가족 등)</span></div>
+                                 
                              </div>
                              <div class="space-y-3">
-                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">Good to Know</p>
+                                 <p class="font-bold text-xs text-[#1C1C1C] uppercase tracking-widest mb-2 border-b border-[#A68A64] border-opacity-20 pb-2">시그넷이 가져가요</p>
+                                 <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>축의 봉투 여분, 방명록 펜, 식권 보관함, 이름표</strong>는 시그넷이 준비합니다.</p>
                                  <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>식권 추가 발권:</strong> 부족 시 매니저가 혼주님께 알리고 요청드립니다.</p>
                                  <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>지각 하객:</strong> 정산 종료 후 오신 하객 봉투는 별도로 전달해 드립니다.</p>
                                  <p class="text-[10px] text-gray-500 leading-relaxed">• <strong>화환 리본:</strong> 요청 시 화환 리본을 수거하여 챙겨드립니다.</p>
@@ -874,7 +885,7 @@
                     <div id="res-step-3" class="step-sect hidden">
                         <h4 class="font-serif-ko text-2xl mb-10 font-medium">Finalizing <span class="text-sm text-gray-400 font-normal ml-2">(최종 확인)</span></h4>
                         <div class="space-y-8 font-light">
-                            <div class="bg-white p-6 border border-[#A68A64] rounded-sm shadow-sm"><label class="block text-[10px] text-[#A68A64] mb-4 uppercase font-bold tracking-widest font-bold">Discount Options <span class="text-[9px] font-normal opacity-70 ml-1">(할인 신청)</span></label><div class="space-y-3"><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discEarlyBird" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">얼리버드 할인 (예식 90일 전 예약, 2만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discSameDay" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">당일 계약 할인 신청 (2만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discOffPeak" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">비수기 · 평일 할인 (7·8·12·1월, 금 · 일 저녁, 3만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discCertify" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">계약 인증 할인 신청 (SNS 인증, 1만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discReview" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">후기 작성 할인 신청 (최대 2만원 페이백)</span></label><p class="text-[10px] text-gray-400 mt-2">* 짝꿍 코드는 1단계에서 입력하면 추천받은 분 할인(1만원)이 자동 적용됩니다. 할인 합계는 최대 10만원입니다.</p></div></div>
+                            <div class="bg-white p-6 border border-[#A68A64] rounded-sm shadow-sm"><label class="block text-[10px] text-[#A68A64] mb-4 uppercase font-bold tracking-widest font-bold">Discount Options <span class="text-[9px] font-normal opacity-70 ml-1">(할인 신청)</span></label><div class="space-y-3"><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discEarlyBird" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">얼리버드 할인 (예식 90일 전 예약, 2만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discSameDay" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">날짜 확정 할인 (72시간 가예약 안 계약금 입금, 2만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discOffPeak" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">비수기 · 평일 할인 (7·8·12·1월, 금 · 일 저녁, 3만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discCertify" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">계약 인증 할인 신청 (SNS 인증, 1만원)</span></label><label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="discReview" class="w-4 h-4 accent-[#A68A64]"><span class="text-xs text-gray-700 font-medium">후기 작성 할인 신청 (최대 2만원 페이백)</span></label><p class="text-[10px] text-gray-400 mt-2">* 짝꿍 코드는 1단계에서 입력하면 추천받은 분 할인(1만원)이 자동 적용됩니다. 할인 합계는 최대 10만원입니다.</p></div></div>
                             <div class="bg-gray-50 p-6 border rounded-sm shadow-sm"><label class="block text-[10px] text-[#A68A64] mb-4 uppercase font-bold tracking-widest font-bold">Signet Checklist <span class="text-[9px] font-normal opacity-70 ml-1">(체크리스트)</span></label><div class="space-y-4"><label class="flex items-center gap-4 cursor-pointer"><input type="checkbox" id="stampRequest" class="w-4 h-4 accent-black"><span class="text-xs text-gray-600 font-medium break-keep">식권 도장 날인 대행이 필요합니다.</span></label><label class="flex items-center gap-4 cursor-pointer"><input type="checkbox" id="earlyPhoto" class="w-4 h-4 accent-black"><span class="text-xs text-gray-600 font-medium break-keep">원판 선촬영이 예정된 예식입니다.</span></label><div><label class="block text-[9px] text-gray-400 mb-1 uppercase font-bold">Meal Ticket Distribution</label><input type="text" id="mealMethod" class="input-line text-xs" placeholder="예: 홀 식권 사용, 별도 지참 등"></div></div></div>
                             <div class="grid grid-cols-2 gap-6"><div class="col-span-2"><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Recipient Info (성함 및 관계)<span class="required-mark">*</span></label><input type="text" id="recipientInfo" class="input-line text-sm" placeholder="예: 신랑 누나 이서영"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Recipient Tel<span class="required-mark">*</span></label><input type="tel" id="recipientPhone" class="input-line text-xs" placeholder="연락처"></div><div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Emergency Tel<span class="required-mark">*</span></label><input type="tel" id="emergencyPhone" class="input-line text-xs" placeholder="비상 시 연락처"></div></div>
                             <div><label class="block text-[10px] text-[#A68A64] mb-1 uppercase font-bold tracking-widest font-bold">Special Requests <span class="text-[9px] font-normal opacity-70 ml-1">(요청 사항)</span></label><textarea id="comments" class="input-line text-xs min-h-[100px] py-3 font-light" placeholder="시그넷 매니저에게 전달할 특이사항을 자유롭게 남겨주세요."></textarea></div>
