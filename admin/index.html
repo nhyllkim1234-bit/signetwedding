@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#F9F8F7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+
+    <title>Signet Master System</title>
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.88.0"></script>
+        
+    <!-- Styles -->
+    <style>
+        /* 폰트 복구: 구글 폰트 및 프리텐다드 정확한 링크 연결 */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500;1,600&family=Noto+Serif+KR:wght@300;400;500;600&display=swap');
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css');
+        
+        :root { 
+            --bg-paper: #F9F8F7; 
+            --text-primary: #1C1C1C; 
+            --accent: #A68A64; 
+            --border: #E5E2DD; 
+            --gold-light: #F2EFE9; 
+        }
+        
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            background-color: var(--bg-paper); 
+            color: var(--text-primary); 
+            -webkit-tap-highlight-color: transparent; 
+            overflow-x: hidden; 
+        }
+        
+        .font-serif-en { font-family: 'Cormorant Garamond', serif; }
+        .font-serif-ko { font-family: 'Noto Serif KR', serif; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #D1CDC7; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+        .fade-in-up { 
+            animation: fadeInUp 1.0s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+            opacity: 0; 
+            transform: translateY(30px); 
+        }
+        
+        @keyframes fadeInUp { 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .modal-overlay { 
+            position: fixed; inset: 0; z-index: 100; 
+            background: rgba(249,248,247,0.95); 
+            backdrop-filter: blur(4px); 
+            display: none; align-items: flex-end; justify-content: center; 
+            opacity: 0; transition: opacity 0.3s; 
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content { 
+            width: 100%; height: 95vh; background: white; 
+            border-top-left-radius: 20px; border-top-right-radius: 20px; 
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1); 
+            display: flex; flex-direction: column; overflow: hidden; 
+        }
+        
+        @media(min-width: 768px) { 
+            .modal-overlay { align-items: center; } 
+            .modal-content { width: 480px; height: 85vh; border-radius: 4px; margin: auto; } 
+            .admin-wide { width: 1100px !important; } 
+        }
+
+        .btn-main { 
+            background: #1C1C1C; color: white; width: 100%; padding: 18px; 
+            font-size: 16px; font-weight: 500; letter-spacing: 0.05em; 
+            text-transform: uppercase; display: flex; justify-content: center; 
+            align-items: center; gap: 8px; transition: 0.2s; cursor: pointer; border-radius: 2px; 
+        }
+        .btn-main:active { transform: scale(0.98); background: #000; }
+        
+        .btn-outline { 
+            border: 1px solid #1C1C1C; color: #1C1C1C; width: 100%; padding: 16px; 
+            font-size: 14px; font-weight: 500; letter-spacing: 0.05em; 
+            text-transform: uppercase; display: flex; justify-content: center; 
+            align-items: center; gap: 8px; cursor: pointer; border-radius: 2px; 
+        }
+        
+        .input-line { 
+            width: 100%; border-bottom: 1px solid #E0E0E0; padding: 14px 4px; 
+            background: transparent; outline: none; border-radius: 0; transition: all 0.3s; 
+            font-size: 15px; color: #333; 
+        }
+        .input-line:focus { border-color: var(--accent); }
+        .input-line::placeholder { color: #BBB; font-weight: 300; }
+        .required-mark { color: #EF4444; margin-left: 2px; font-weight: bold; }
+
+        /* Z-Index Fix */
+        #petal-container { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            pointer-events: none; z-index: 5; overflow: hidden; 
+        }
+        .petal { 
+            position: absolute; top: -20px; width: 12px; height: 12px; 
+            background: linear-gradient(135deg, #F3E5DC, #EBD4C8); 
+            border-radius: 150% 0 150% 0; opacity: 0.6; animation: fall linear forwards; 
+        }
+        @keyframes fall { 
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; } 
+            10% { opacity: 0.8; } 
+            100% { transform: translateY(110vh) rotate(720deg) translateX(100px); opacity: 0; } 
+        }
+
+        .animate-fadeIn { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dash-card { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease; cursor: pointer; }
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(166, 138, 100, 0.12); }
+        
+        .break-keep { word-break: keep-all; overflow-wrap: break-word; }
+        @media (max-width: 640px) {
+            .break-keep { word-break: break-word; } 
+            h1 { letter-spacing: -0.02em; }
+            .modal-content { border-radius: 16px 16px 0 0; }
+            body, .modal-content { overflow-x: hidden; }
+        }
+        
+        .popup-modal { 
+            position: fixed; top: 100px; left: 24px; width: 340px; max-width: 90vw; 
+            background: #fff; z-index: 150; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2); 
+            border-radius: 2px; overflow: hidden; display: none; border: 1px solid #d1bfa7; 
+            animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+        }
+        .popup-modal.active { display: block; }
+        @keyframes slideInLeft { from { transform: translateX(-50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        /* Admin Table */
+        .admin-list-table { width: 100%; border-collapse: collapse; font-family: 'Pretendard', sans-serif; table-layout: fixed; }
+        .admin-list-table th { text-transform: uppercase; font-size: 10px; color: #A68A64; font-weight: 700; padding: 12px 10px; border-bottom: 2px solid #E5E2DD; text-align: left; background: #FAFAFA; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
+        .admin-list-table td { padding: 10px; font-size: 12px; border-bottom: 1px solid #E5E5E5; color: #333; background: #fff; transition: background 0.1s; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 48px; }
+        .admin-list-table tr:hover td { background-color: #F5F3F0; cursor: pointer; }
+        
+        .status-badge { padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; min-width: 80px; text-align: center; }
+        .status-pending { background-color: #EFF6FF; color: #3B82F6; border: 1px solid #DBEAFE; }
+        .status-awaiting { background-color: #FFF7ED; color: #F97316; border: 1px solid #FFEDD5; }
+        .status-confirmed { background-color: #F0FDF4; color: #15803D; border: 1px solid #DCFCE7; }
+        .status-completed { background-color: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
+        .status-cancelled { background-color: #FEF2F2; color: #EF4444; border: 1px solid #FEE2E2; text-decoration: line-through; }
+        .status-deleted { background-color: #fce4e4; color: #e02424; border: 1px solid #f8b4b4; }
+
+        .modal-content.modal-xl { width: 100% !important; height: 95vh !important; background: #fff; display: flex; flex-direction: column; }
+        @media(min-width: 768px) { .modal-content.modal-xl { width: 900px !important; height: 90vh !important; border-radius: 8px; margin: auto; } }
+    </style>
+</head>
+<body>
+    <!-- 관리자 로그인 (Firebase 이메일/비밀번호) -->
+    <div id="admin-login" class="min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white p-10 md:p-12 border border-[#E5E2DD] shadow-sm rounded-sm w-full max-w-sm text-center">
+            <p class="font-serif-en text-2xl tracking-wider font-medium mb-2">SIGNET.</p>
+            <p class="text-[10px] text-[#A68A64] tracking-[0.3em] uppercase font-bold mb-10">Master System</p>
+            <div class="space-y-6 mb-8">
+                <input id="adminEmail" type="email" class="input-line text-center text-sm" placeholder="관리자 이메일" autocomplete="username">
+                <input id="adminPassword" type="password" class="input-line text-center text-sm" placeholder="비밀번호" autocomplete="current-password">
+            </div>
+            <button onclick="adminSignIn()" class="btn-main shadow-lg font-bold w-full">SIGN IN</button>
+            <p id="admin-login-msg" class="text-[11px] text-red-400 mt-6 min-h-[1rem]"></p>
+        </div>
+    </div>
+
+    <div id="modal-admin" class="modal-overlay">
+        <div class="modal-content admin-wide" style="background: var(--bg-paper);">
+            <div class="bg-white p-6 flex justify-between items-center border-b border-[#E5E2DD] shadow-sm">
+                <span class="font-serif-en text-lg tracking-widest text-[#1C1C1C] font-bold uppercase">Master System</span>
+                <button onclick="adminSignOut()" class="text-xs font-bold text-gray-400 hover:text-[#A68A64] transition uppercase tracking-widest">Sign Out</button>
+            </div>
+            <div class="flex border-b text-[11px] font-bold text-gray-400 bg-white px-6">
+                <button onclick="setAdminTab('dash')" class="py-5 px-6 border-b-2 border-transparent transition-all text-[#A68A64] border-[#A68A64]" id="tab-dash">DASHBOARD</button>
+                <button onclick="setAdminTab('res')" class="py-5 px-6 border-b-2 border-transparent transition-all" id="tab-res">RESERVATIONS</button>
+                <button onclick="setAdminTab('mgr')" class="py-5 px-6 border-b-2 border-transparent transition-all" id="tab-mgr">MANAGERS</button>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-8">
+                <!-- Dashboard (Restored) -->
+                <div id="view-dash" class="space-y-10 animate-fadeIn">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                        <div class="bg-white p-6 border shadow-sm rounded-lg dash-card" onclick="filterByStatus('all')"><p class="text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-wider">Total</p><h3 class="text-3xl font-bold text-[#A68A64]" id="stat-total">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-blue-400 dash-card" onclick="filterByStatus('pending')"><p class="text-[10px] text-blue-500 mb-2 font-bold uppercase tracking-wider">New Request</p><h3 class="text-3xl font-bold" id="stat-pending">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-orange-400 dash-card" onclick="filterByStatus('awaiting_payment')"><p class="text-[10px] text-orange-500 mb-2 font-bold uppercase tracking-wider">Wait Pay</p><h3 class="text-3xl font-bold" id="stat-payment">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-green-400 dash-card" onclick="filterByStatus('confirmed')"><p class="text-[10px] text-green-600 mb-2 font-bold uppercase tracking-wider">Confirmed</p><h3 class="text-3xl font-bold" id="stat-confirmed">-</h3></div>
+                        <div class="bg-white p-6 border shadow-sm rounded-lg border-l-4 border-l-gray-300 dash-card" onclick="filterByStatus('completed')"><p class="text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-wider">History</p><h3 class="text-3xl font-bold" id="stat-completed">-</h3></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-10">
+                        <div class="bg-white p-8 border shadow-sm rounded-lg"><h4 class="text-xs font-bold mb-8 flex items-center gap-2 uppercase tracking-[0.2em] text-gray-400 border-b pb-4 font-bold">Recent Feed <span class="text-[10px] font-normal opacity-70 ml-2">(최근 활동)</span></h4><div id="dash-recent-list" class="space-y-5 font-light"></div></div>
+                        <div class="bg-[#FFF] p-10 border border-[#A68A64] border-opacity-20 shadow-sm rounded-lg relative overflow-hidden"><h4 class="text-xs font-bold mb-8 uppercase tracking-[0.2em] text-[#A68A64] font-bold">System Insights <span class="text-[10px] font-normal opacity-70 ml-2">(현황 통계)</span></h4><div class="space-y-8"><div class="flex justify-between items-end border-b border-[#F9F8F7] pb-4 font-light"><span class="text-sm text-gray-500">Payback Items (Wait)</span><span class="text-2xl font-bold" id="stat-payback-pending">-</span></div><div class="flex justify-between items-end border-b border-[#F9F8F7] pb-4 font-light"><span class="text-sm text-gray-500">Royal Plan Ratio</span><span class="text-2xl font-bold text-[#A68A64]" id="stat-royal-count">-</span></div><div class="flex justify-between items-end pb-4 font-light"><span class="text-sm text-gray-500">Staff Resources</span><span class="text-2xl font-bold" id="stat-mgr-count">-</span></div></div></div>
+                    </div>
+                    <!-- NEW ADMIN PASSWORD FEATURE -->
+                    <div class="bg-white p-8 border shadow-sm rounded-lg mt-6">
+                        <h4 class="text-xs font-bold mb-6 text-gray-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="lock" class="w-4"></i> System Settings</h4>
+                        <div class="flex gap-3 max-w-sm">
+                            <button onclick="syncReferralCodes()" class="bg-[#1C1C1C] text-white text-[10px] px-6 py-2 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition">예약 데이터 정리</button><span class="text-[10px] text-gray-400 self-center">관리자 계정은 Firebase 로그인으로 관리합니다.</span>
+                        </div>
+                        <div class="flex gap-3 max-w-sm mt-4 items-center">
+                            <input type="date" id="closeDateInput" class="input-line !py-2 !text-xs flex-1 font-light">
+                            <button onclick="setDateClosed(true)" class="bg-[#1C1C1C] text-white text-[10px] px-4 py-2 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition">날짜 마감</button>
+                            <button onclick="setDateClosed(false)" class="border border-gray-300 text-gray-500 text-[10px] px-4 py-2 rounded-sm font-bold uppercase hover:border-[#A68A64] transition">마감 해제</button>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-2">휴무일 등 예약을 받지 않을 날짜를 직접 막거나 풀 수 있어요.</p>
+                    </div>
+                </div>
+                <!-- Reservations (Restored Filter) -->
+                <div id="view-res" class="hidden space-y-6 animate-fadeIn">
+                    <div class="bg-white p-5 rounded-lg border flex gap-6 items-center sticky top-0 z-10 shadow-sm mb-6">
+                        <div class="flex-1 flex items-center gap-4"><i data-lucide="search" class="w-5 text-gray-300"></i><input type="text" id="adminSearch" onkeyup="filterReservations()" placeholder="Search..." class="w-full text-sm outline-none font-medium"></div>
+                        <div class="h-6 w-px bg-gray-200"></div>
+                        <select id="statusFilter" class="text-xs font-bold text-[#A68A64] bg-transparent outline-none uppercase tracking-widest cursor-pointer font-bold" onchange="filterReservations()">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="awaiting_payment">Wait Pay</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Done</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="deleted" class="text-red-500">Trash (Deleted)</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto bg-white rounded-lg border shadow-sm">
+                        <table class="admin-list-table">
+                            <thead class="bg-gray-50"><tr><th>Status</th><th>Date / Time</th><th>Name</th><th>Contact</th><th>Venue</th><th>Team</th><th class="text-center">Action</th></tr></thead>
+                            <tbody id="admin-res-grid"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Managers (Restored Edit/Schedule Panel) -->
+                <div id="view-mgr" class="hidden space-y-12 animate-fadeIn">
+                    <div class="bg-white p-12 border shadow-sm max-w-2xl mx-auto rounded-lg mb-10">
+                        <h4 class="text-xs font-bold uppercase tracking-[0.3em] text-[#A68A64] font-bold mb-6">Staff Enrollment</h4>
+                        <div class="grid grid-cols-2 gap-10 mb-8 font-light">
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Full Name</label><input type="text" id="newMgrName" class="input-line text-sm" placeholder="성함"></div>
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Team Name</label><select id="newMgrTeam" class="input-line text-sm"><option value="">Unassigned</option><option value="Premier">Premier</option><option value="Royal">Royal</option><option value="Noble">Noble</option><option value="Grace">Grace</option></select></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-10 mb-12 font-light">
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Age</label><input type="text" id="newMgrAge" class="input-line text-sm" placeholder="나이"></div>
+                            <div><label class="block text-[10px] text-gray-400 mb-2 uppercase font-bold tracking-widest">Contact</label><input type="text" id="newMgrPhone" class="input-line text-sm" placeholder="Phone"></div>
+                        </div>
+                        <button onclick="addNewManager()" class="btn-main text-xs py-5 tracking-[0.2em] hover:bg-[#A68A64] transition shadow-sm font-bold">REGISTER NEW STAFF</button>
+                    </div>
+                    <div class="border-t border-[#E5E2DD] pt-12">
+                        <h4 class="text-xl font-serif-ko text-center mb-10 font-bold">Team Concierge System</h4>
+                        <div class="grid md:grid-cols-4 gap-6 mb-10" id="teams-list-grid"></div>
+                        
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <!-- Team Members Detail -->
+                            <div class="bg-white p-8 border shadow-sm rounded-lg" id="team-members-panel">
+                                <h4 class="text-xs font-bold mb-6 text-gray-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="users" class="w-4"></i> Team Members</h4>
+                                <div id="team-members-list" class="space-y-4 text-sm text-gray-500 font-light">Select a team above.</div>
+                            </div>
+                            <!-- Team Assignments Schedule -->
+                            <div class="bg-white p-8 border shadow-sm rounded-lg" id="team-schedule-panel">
+                                <h4 class="text-xs font-bold mb-6 text-[#A68A64] uppercase tracking-widest flex items-center gap-2"><i data-lucide="calendar" class="w-4"></i> Assigned Schedule</h4>
+                                <div id="team-schedule-list" class="space-y-4 text-sm text-gray-500 font-light">Select a team above to view schedules.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Detail Modal (전체 정보 노출 & 영상,장부 링크 등록) -->
+    <div id="modal-admin-detail" class="modal-overlay z-[160]">
+        <div class="modal-content admin-wide p-10 md:p-14 overflow-y-auto bg-[#FAFAFA]">
+            <div class="flex justify-between items-start mb-12">
+                <div class="flex items-center gap-8"><span id="ad-status" class="text-[10px] px-5 py-2 border-2 rounded-full font-bold bg-white tracking-widest uppercase shadow-sm">STATUS</span><h3 id="ad-name" class="text-4xl font-serif-ko font-medium">-</h3></div>
+                <button onclick="closeModal('admin-detail')"><i data-lucide="x" class="w-10 h-10 opacity-20"></i></button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-16">
+                <div class="space-y-8">
+                    <!-- Customer Complete Form Display -->
+                    <div class="bg-white p-10 border shadow-sm rounded-lg">
+                        <h4 class="text-xs font-bold text-[#A68A64] mb-8 uppercase tracking-[0.2em] border-b pb-4 font-bold">Application Details</h4>
+                        <div id="admin-detail-full-info" class="space-y-4 text-sm font-light text-gray-600"></div>
+                    </div>
+                    <!-- Team Assign -->
+                    <div class="bg-white border border-[#E5E2DD] p-10 rounded-lg shadow-xl">
+                        <h4 class="text-xs font-bold text-[#A68A64] mb-8 uppercase tracking-[0.3em]">Team Assignment</h4>
+                        <div id="ad-assigned-team-display" class="mb-6 font-bold text-lg text-gray-700">Not Assigned</div>
+                        <div class="flex gap-3">
+                            <select id="ad-sel-team" class="input-line !py-2 !text-xs flex-1 font-light"><option value="">Select Team</option><option value="Premier">Team Premier</option><option value="Royal">Team Royal</option><option value="Noble">Team Noble</option><option value="Grace">Team Grace</option></select>
+                            <button onclick="assignTeamFromDetail()" class="bg-[#1C1C1C] text-white text-[10px] px-6 py-2 rounded-sm font-bold uppercase hover:bg-[#A68A64] transition">Assign</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controls & Message Helper -->
+                <div class="space-y-8">
+                    <div class="bg-gray-50 p-8 border border-gray-200 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-gray-400 mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="message-square" class="w-4"></i> Message Helper</h4>
+                        <div class="flex gap-2">
+                            <button onclick="openMsgHelper('deposit')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Deposit Req</button>
+                            <button onclick="openMsgHelper('confirm')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Confirmed</button>
+                            <button onclick="openMsgHelper('result')" class="flex-1 bg-white border border-gray-200 text-gray-600 text-[9px] py-3 rounded font-bold uppercase hover:bg-[#A68A64] hover:text-white transition">Result</button>
+                        </div>
+                    </div>
+
+                    <!-- Video & Ledger Link Inputs for Admin -->
+                    <div class="bg-gray-800 p-8 border border-gray-700 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-white mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="video" class="w-4"></i> Archive Video Link</h4>
+                        <input id="ad-video-link" class="w-full bg-gray-700 text-white border-none p-3 text-xs font-light outline-none rounded-sm mb-2" placeholder="URL Link">
+                        <button onclick="saveVideoLink()" class="w-full bg-gray-600 text-white text-[10px] py-3 rounded-sm font-bold uppercase tracking-widest hover:bg-[#A68A64] transition">Save Link</button>
+                    </div>
+                    <div class="bg-[#FFF8F0] p-8 border border-[#A68A64] border-opacity-30 rounded-lg shadow-sm">
+                        <h4 class="text-[10px] font-bold text-[#A68A64] mb-4 uppercase tracking-[0.2em] font-bold flex items-center gap-2"><i data-lucide="file-text" class="w-4"></i> Ledger Link</h4>
+                        <input id="ad-ledger-link" class="w-full bg-white text-[#1C1C1C] border-none p-3 text-xs font-light outline-none rounded-sm mb-2" placeholder="URL Link">
+                        <button onclick="saveLedgerLink()" class="w-full bg-[#A68A64] text-white text-[10px] py-3 rounded-sm font-bold uppercase tracking-widest hover:bg-[#8B7355] transition">Save Ledger</button>
+                    </div>
+
+                    <div class="bg-white p-10 border shadow-sm rounded-lg relative">
+                        <h4 class="text-xs font-bold text-gray-400 mb-8 uppercase tracking-[0.2em] border-b pb-4 font-bold">Master Settlement Memo</h4>
+                        <textarea id="ad-memo" class="w-full h-32 bg-gray-50 border-none p-4 text-xs font-light outline-none rounded-sm" placeholder="내부 관리 메모..."></textarea>
+                        <button onclick="saveAdminMemo()" class="mt-4 w-full btn-main !py-3 !text-xs font-bold">Update Memo</button>
+                    </div>
+                    <div class="mt-8 flex gap-4">
+                        <button id="ad-btn-approve-master" onclick="approveReservation()" class="hidden btn-outline flex-1 py-6 uppercase font-bold tracking-widest">Approve</button>
+                        <button id="ad-btn-confirm-master" onclick="confirmPayment()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-green-800 border-none tracking-widest">Confirm Payment</button>
+                        <button id="ad-btn-complete-master" onclick="completeReservation()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-gray-700 border-none tracking-widest">Complete</button>
+                    </div>
+                    <button onclick="copyClientLoungeLink()" class="mt-4 w-full btn-outline !py-3 !text-xs font-bold uppercase tracking-widest">고객 라운지 링크 복사</button>
+                    <div class="mt-4 text-right">
+                        <button id="ad-btn-delete-master" onclick="deleteReservation()" class="text-[10px] text-red-400 font-bold uppercase tracking-widest hover:text-red-600 transition underline">Delete Reservation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Helper Modal -->
+    <div id="modal-notification-helper" class="modal-overlay z-[210]">
+      <div class="bg-white p-8 rounded-sm shadow-2xl max-w-sm w-full m-auto relative">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-bold text-lg font-serif-ko">Send Notification</h3><button onclick="closeModal('notification-helper')"><i data-lucide="x" class="w-5 opacity-30"></i></button></div>
+        <textarea id="notif-msg-content" class="w-full h-40 p-4 border text-xs mb-4 rounded bg-[#FAFAFA] font-light leading-relaxed outline-none resize-none"></textarea>
+        <div class="flex gap-3"><button onclick="copyNotifMsg()" class="btn-outline flex-1 py-3 text-xs uppercase font-bold">Copy Text</button><a id="btn-send-sms" href="#" class="btn-main flex-1 py-3 text-xs text-center justify-center uppercase font-bold bg-[#A68A64] border-none text-white shadow-md">Send SMS</a></div>
+      </div>
+    </div>
+
+    <!-- Custom Alert -->
+    <div id="modal-custom-alert" class="modal-overlay z-[200]"><div class="bg-white p-10 rounded-sm shadow-2xl text-center max-w-xs w-full m-auto"><p id="custom-alert-msg" class="text-sm text-gray-700 mb-8 leading-relaxed font-medium break-keep">알림</p><button onclick="closeModal('custom-alert')" class="btn-main w-full py-3 text-xs tracking-widest uppercase font-bold">Confirm</button></div></div>
+    <div id="modal-custom-confirm" class="modal-overlay z-[200]"><div class="bg-white p-10 rounded-sm shadow-2xl text-center max-w-xs w-full m-auto"><p id="custom-confirm-msg" class="text-sm text-gray-700 mb-8 leading-relaxed font-medium break-keep">확인</p><div class="flex gap-3"><button id="btn-confirm-cancel" class="btn-outline flex-1 py-3 text-xs uppercase font-bold">Cancel</button><button id="btn-confirm-ok" class="btn-main flex-1 py-3 text-xs uppercase font-bold">Ok</button></div></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, getDocs, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyDuzFEE53Mi_rw_o1JGo_cWhhaPbipKWIg", authDomain: "ggotgilmosim.firebaseapp.com", projectId: "ggotgilmosim", storageBucket: "ggotgilmosim.firebasestorage.app", messagingSenderId: "78582321970", appId: "1:78582321970:web:3e9a941e71ea48d827fd2b" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        Object.assign(window, { db, doc, updateDoc, deleteDoc, collection, addDoc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, increment });
+
+        const BASE = ['artifacts', 'kkotgilmosim-v11', 'public', 'data'];
+        let started = false;
+        onAuthStateChanged(auth, async (user) => {
+            const loginEl = document.getElementById('admin-login');
+            if (!user || user.isAnonymous) { loginEl.style.display = 'flex'; closeModal('admin'); return; }
+            // 관리자 목록(admins/{uid})에 있는 계정만 입장
+            let ok = false;
+            try { ok = (await getDoc(doc(db, ...BASE, 'admins', user.uid))).exists(); } catch (e) { console.error(e); }
+            if (!ok) {
+                document.getElementById('admin-login-msg').innerText = '관리자로 등록되지 않은 계정입니다.';
+                await signOut(auth); return;
+            }
+            loginEl.style.display = 'none';
+            openModal('admin');
+            if (!started) { started = true; initAdmin(); }
+        });
+        window.adminSignIn = async function () {
+            const email = document.getElementById('adminEmail').value.trim();
+            const pw = document.getElementById('adminPassword').value;
+            const msg = document.getElementById('admin-login-msg'); msg.innerText = '';
+            try { await signInWithEmailAndPassword(auth, email, pw); }
+            catch (e) { console.error(e); msg.innerText = '이메일 또는 비밀번호가 올바르지 않습니다.'; }
+        };
+        window.adminSignOut = async function () { await signOut(auth); location.reload(); };
+        document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') window.adminSignIn(); });
+    </script>
+
+    <script>
+        const BASE = ['artifacts', 'kkotgilmosim-v11', 'public', 'data'];
+        let currentResId = null; let allReservations = []; let managersData = [];
+        // 고객이 입력한 글자를 화면에 넣을 때 HTML로 해석되지 않게 막음
+        function esc(v) { return String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c])); }
+        window.openModal = function(id) { document.body.style.overflow = 'hidden'; document.getElementById('modal-'+id)?.classList.add('active'); }
+        window.closeModal = function(id) { document.body.style.overflow = ''; document.getElementById('modal-'+id)?.classList.remove('active'); }
+        window.addEventListener('load', () => lucide.createIcons());
+
+        window.setAdminTab = function(tab) { 
+            const dash = document.getElementById('view-dash'); if(dash) dash.style.display = (tab==='dash'?'block':'none'); 
+            const res = document.getElementById('view-res'); if(res) res.style.display = (tab==='res'?'block':'none'); 
+            const mgr = document.getElementById('view-mgr'); if(mgr) mgr.style.display = (tab==='mgr'?'block':'none'); 
+            const tabs = ['dash', 'res', 'mgr']; 
+            tabs.forEach(t => { 
+                const el = document.getElementById('tab-'+t); 
+                if(el) { 
+                    if(t === tab) { el.classList.add('text-[#A68A64]', 'border-[#A68A64]'); el.classList.remove('text-gray-400', 'border-transparent'); } 
+                    else { el.classList.remove('text-[#A68A64]', 'border-[#A68A64]'); el.classList.add('text-gray-400', 'border-transparent'); } 
+                } 
+            }); 
+        }
+
+        // Admin Overview
+        window.initAdmin = function() {
+            window.onSnapshot(window.collection(window.db, ...BASE, 'reservations'), (snap) => {
+                allReservations = []; 
+                let counts = { total: 0, pending: 0, payment: 0, confirmed: 0, completed: 0, royal: 0 };
+                
+                snap.forEach(d => {
+                    const r = { id: d.id, ...d.data() }; 
+                    allReservations.push(r);
+                    if(r.status !== 'deleted') counts.total++;
+                    if(r.status === 'pending') counts.pending++;
+                    if(r.status === 'awaiting_payment') counts.payment++;
+                    if(r.status === 'confirmed') counts.confirmed++;
+                    if(r.status === 'completed') counts.completed++;
+                    if(r.servicePlan === 'royal') counts.royal++;
+                });
+                
+                // Sort by Date
+                allReservations.sort((a,b) => new Date(a.date) - new Date(b.date));
+                
+                // Update Dashboard Stats
+                document.getElementById('stat-total').innerText = counts.total;
+                document.getElementById('stat-pending').innerText = counts.pending;
+                document.getElementById('stat-payment').innerText = counts.payment;
+                document.getElementById('stat-confirmed').innerText = counts.confirmed;
+                document.getElementById('stat-completed').innerText = counts.completed;
+                
+                // Update Insights
+                const royalRatio = counts.total > 0 ? Math.round((counts.royal / counts.total) * 100) : 0;
+                document.getElementById('stat-royal-count').innerText = royalRatio + "%";
+                
+                // Generate Recent Feed (last 5)
+                const feedEl = document.getElementById('dash-recent-list');
+                feedEl.innerHTML = allReservations.slice(-5).reverse().map(r => 
+                    `<div class="flex justify-between items-center border-b border-gray-50 pb-2 cursor-pointer hover:bg-gray-100 transition px-2 rounded-sm" onclick="openAdminDetail('${r.id}')"><span class="font-bold text-xs text-gray-700">${esc(r.name || '고객')}님 예약</span><span class="text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded">${esc((r.status || 'pending').toUpperCase())}</span></div>`
+                ).join('');
+                
+                filterReservations();
+            });
+
+            window.onSnapshot(window.collection(window.db, ...BASE, 'managers'), (snap) => { 
+                managersData = []; snap.forEach(d => managersData.push({ id: d.id, ...d.data() })); 
+                document.getElementById('stat-mgr-count').innerText = managersData.length + " 명";
+                renderTeamsView();
+            });
+        }
+        
+        window.filterByStatus = function(status) { 
+            const statusFilterEl = document.getElementById('statusFilter'); 
+            if(statusFilterEl) statusFilterEl.value = status; 
+            window.setAdminTab('res'); 
+            window.filterReservations(); 
+        }
+
+        window.filterReservations = function() {
+            const term = document.getElementById('adminSearch')?.value.toLowerCase() || ""; 
+            const statusFilter = document.getElementById('statusFilter')?.value || 'all'; 
+            const grid = document.getElementById('admin-res-grid'); grid.innerHTML = "";
+            
+            allReservations.forEach(r => { 
+                let matchStatus = false; 
+                if (statusFilter === 'deleted') matchStatus = (r.status === 'deleted'); 
+                else if (statusFilter === 'all') matchStatus = (r.status !== 'deleted'); 
+                else matchStatus = (r.status === statusFilter); 
+                
+                if(matchStatus && ((r.name && r.name.toLowerCase().includes(term)) || (r.phone && r.phone.includes(term)))) { 
+                    let stClass = 'status-pending'; 
+                    if(r.status === 'confirmed') stClass = 'status-confirmed'; 
+                    else if(r.status === 'completed') stClass = 'status-completed'; 
+                    else if(r.status === 'cancelled') stClass = 'status-cancelled'; 
+                    else if(r.status === 'deleted') stClass = 'status-deleted'; 
+                    else if(r.status === 'awaiting_payment') stClass = 'status-awaiting';
+                    
+                    grid.innerHTML += `<tr onclick="openAdminDetail('${r.id}')"><td><span class="status-badge ${stClass}">${esc(r.status)}</span></td><td>${dupDate(r) ? '<span class="text-red-500 font-bold" title="같은 날짜 예약 있음">⚠ </span>' : ''}${esc(r.date)} ${esc(r.time)}</td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.venue)}</td><td>${esc(r.assignedTeam || '-')}</td><td class="text-center"><i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i></td></tr>`; 
+                } 
+            });
+            lucide.createIcons();
+        }
+
+        // Managers Rendering Logic with Team Schedules Restored
+        window.renderTeamsView = function() { 
+            const teamNames = ['Premier', 'Royal', 'Noble', 'Grace']; 
+            const container = document.getElementById('teams-list-grid'); if(!container) return; 
+            container.innerHTML = ""; 
+            teamNames.forEach(team => { 
+                const members = managersData.filter(m => m.teamName === team); 
+                container.innerHTML += `<div class="bg-white p-6 border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition" onclick="renderTeamDetails('${team}')"><h4 class="font-serif-en text-xl font-bold mb-2 text-gray-800">Team ${team}</h4><p class="text-xs text-gray-400 uppercase tracking-widest">${members.length} Members</p></div>`; 
+            }); 
+        }
+        
+        window.renderTeamDetails = function(teamName) { 
+            // Render Members list & add functionality
+            const membersPanel = document.getElementById('team-members-list'); 
+            if(membersPanel) {
+                const members = managersData.filter(m => m.teamName === teamName); 
+                const unassigned = managersData.filter(m => !m.teamName);
+                let html = ""; 
+                if(members.length > 0) { 
+                    members.forEach(m => { html += `<div class="flex justify-between items-center bg-gray-50 p-3 rounded border border-gray-100"><span class="font-bold text-gray-700">${esc(m.name)} <span class="text-[9px] font-normal text-gray-400">(${esc(m.phone)})</span></span><button onclick="deleteManagerFromModal('${m.id}')" class="text-[9px] text-red-300 hover:text-red-500 uppercase font-bold">Remove</button></div>`; }); 
+                } else { html += `<p class="text-xs italic opacity-50">No members assigned.</p>`; } 
+                
+                html += `<div class="mt-6 pt-4 border-t border-dashed"><p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Add Member</p><div class="flex gap-2"><select id="team-add-select" class="input-line text-xs flex-1"><option value="">Select Unassigned</option>${unassigned.map(u => `<option value="${u.id}">${esc(u.name)} (${esc(u.age)}세)</option>`).join('')}</select><button onclick="addManagerToTeamBtn('${teamName}')" class="bg-[#1C1C1C] text-white text-[10px] px-4 py-2 rounded font-bold uppercase hover:bg-[#A68A64] transition">Add</button></div></div>`;
+                
+                membersPanel.innerHTML = html; 
+            }
+
+            // Render Assigned Team Schedule (팀별 배정일정)
+            const schedulePanel = document.getElementById('team-schedule-list');
+            if(schedulePanel) {
+                const assignedRes = allReservations.filter(r => r.assignedTeam === teamName && !['cancelled', 'deleted'].includes(r.status));
+                assignedRes.sort((a,b) => new Date(a.date) - new Date(b.date));
+                
+                let schHtml = "";
+                if(assignedRes.length > 0) {
+                    assignedRes.forEach(r => {
+                        schHtml += `<div class="bg-gray-50 p-3 rounded border border-gray-100 cursor-pointer hover:border-[#A68A64] transition" onclick="openAdminDetail('${r.id}')">
+                            <p class="font-bold text-xs text-gray-800 mb-1">${esc(r.date)} ${esc(r.time)}</p>
+                            <p class="text-[10px] text-gray-500">${esc(r.venue)} | ${esc(r.name)}님</p>
+                        </div>`;
+                    });
+                } else {
+                    schHtml = `<p class="text-xs italic opacity-50">No upcoming schedules.</p>`;
+                }
+                schedulePanel.innerHTML = schHtml;
+            }
+        }
+        
+        window.addManagerToTeamBtn = async function(teamName) {
+            const val = document.getElementById('team-add-select')?.value; 
+            if(val && teamName) { 
+                try {
+                    await window.updateDoc(window.doc(window.db, ...BASE, 'managers', val), { teamName: teamName }); 
+                    showCustomAlert("팀 배정이 완료되었습니다.");
+                } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+            } 
+        }
+
+        window.addNewManager = async function() { 
+            const name = document.getElementById('newMgrName').value; 
+            const team = document.getElementById('newMgrTeam').value; 
+            const age = document.getElementById('newMgrAge').value; 
+            const phone = document.getElementById('newMgrPhone').value; 
+            if(!name || !age || !phone) return showCustomAlert("필수 정보를 입력해주세요."); 
+            try { 
+                await window.addDoc(window.collection(window.db, ...BASE, 'managers'), { name, teamName: team, age, phone, createdAt: window.serverTimestamp() }); 
+                showCustomAlert("스탭 등록이 완료되었습니다."); 
+                document.getElementById('newMgrName').value = ''; document.getElementById('newMgrAge').value = ''; document.getElementById('newMgrPhone').value = ''; 
+            } catch(e) { console.error(e); showCustomAlert("오류가 발생했습니다."); } 
+        }
+
+        window.deleteManagerFromModal = async function(id) {
+            if(await showCustomConfirm("정말로 삭제하시겠습니까?")) {
+                try {
+                    await window.deleteDoc(window.doc(window.db, ...BASE, 'managers', id));
+                    showCustomAlert("삭제되었습니다.");
+                } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+            }
+        }
+
+        // Admin Detail Modal
+        window.openAdminDetail = function(id) {
+            const r = allReservations.find(x => x.id === id);
+            if(!r) return;
+            currentResId = id;
+            document.getElementById('ad-name').innerText = r.name || '알수없음';
+            document.getElementById('ad-status').innerText = (r.status || 'pending').toUpperCase();
+            setVal('ad-memo', r.internalMemo || '');
+            setVal('ad-video-link', r.videoArchiveLink || '');
+            setVal('ad-ledger-link', r.ledgerLink || '');
+            document.getElementById('ad-assigned-team-display').innerText = r.assignedTeam ? `Team ${r.assignedTeam}` : 'Not Assigned';
+            
+            const infoGrid = document.getElementById('admin-detail-full-info');
+            const mapList = [
+                { l: "Partner", v: r.partnerName }, { l: "Phone", v: r.phone }, { l: "Side", v: r.side },
+                { l: "Venue", v: r.venue }, { l: "Date/Time", v: `${r.date} ${r.time}` },
+                { l: "Plan", v: r.servicePlan }, { l: "Type", v: r.weddingType }, { l: "Interval", v: r.eventInterval },
+                { l: "Invitation", v: r.invitationLink }, { l: "Referral", v: r.referralSource },
+                { l: "Ref Code", v: r.jjakgungCodeInput },
+                { l: "Stamp Req", v: r.stampRequest ? "YES" : "NO" }, { l: "Early Photo", v: r.earlyPhoto ? "YES" : "NO" },
+                { l: "Meal Method", v: r.mealMethod }, { l: "Recipient", v: r.recipientInfo },
+                { l: "Recipient Tel", v: r.recipientPhone }, { l: "Emergency", v: r.emergencyPhone },
+                { l: "Pickup", v: r.pickupRequested ? "YES" : "NO" }, { l: "Makeup Addr", v: r.makeupAddress },
+                { l: "Passengers", v: r.pickupPassengers }, { l: "Requests", v: r.comments },
+                { l: "Discounts", v: [['earlyBird','얼리버드'],['sameDay','당일계약'],['offPeak','비수기·평일'],['certify','계약인증'],['review','후기']].filter(([k]) => r.discounts?.[k]).map(([,n]) => n).join(', ') + (r.jjakgungCodeInput ? ' / 추천받음' : '') },
+                { l: "Lounge Code", v: r.id },
+                { l: "Date Check", v: dupDate(r) ? "⚠ 같은 날짜에 다른 예약이 있습니다 (하루 한 팀)" : "OK" }
+            ];
+
+            infoGrid.innerHTML = mapList.map(item => `
+                <div class="flex justify-between border-b border-gray-100 pb-2">
+                    <span class="font-bold text-[10px] text-gray-400 uppercase w-1/3 shrink-0">${item.l}</span>
+                    <span class="flex-1 text-right break-all">${esc(item.v || '-')}</span>
+                </div>
+            `).join('');
+
+            ['ad-btn-approve-master', 'ad-btn-confirm-master', 'ad-btn-complete-master'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            if(r.status === 'pending') document.getElementById('ad-btn-approve-master').classList.remove('hidden');
+            else if(r.status === 'awaiting_payment') document.getElementById('ad-btn-confirm-master').classList.remove('hidden');
+            else if(r.status === 'confirmed') document.getElementById('ad-btn-complete-master').classList.remove('hidden');
+            
+            openModal('admin-detail');
+        }
+
+        window.assignTeamFromDetail = async function() {
+            if(!currentResId) return;
+            const team = document.getElementById('ad-sel-team').value;
+            if(!team) return showCustomAlert("팀을 선택해주세요.");
+            try {
+                await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { assignedTeam: team });
+                showCustomAlert(`Team ${team}으로 배정되었습니다.`);
+                document.getElementById('ad-assigned-team-display').innerText = `Team ${team}`;
+            } catch(e) { showCustomAlert("오류가 발생했습니다."); }
+        }
+
+        window.saveVideoLink = async function() {
+            if(!currentResId) return;
+            const val = document.getElementById('ad-video-link').value;
+            await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { videoArchiveLink: val });
+            showCustomAlert("영상 링크가 저장되었습니다.");
+        }
+        window.saveLedgerLink = async function() {
+            if(!currentResId) return;
+            const val = document.getElementById('ad-ledger-link').value;
+            await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { ledgerLink: val });
+            showCustomAlert("장부 링크가 저장되었습니다.");
+        }
+
+        // Utils
+        function setText(id, text) { const el = document.getElementById(id); if (el) el.innerText = text || '-'; }
+        function setVal(id, text) { const el = document.getElementById(id); if (el) el.value = text || ''; }
+
+        window.showCustomConfirm = function(msg) { 
+            return new Promise((resolve) => { 
+                document.getElementById('custom-confirm-msg').innerText = msg; 
+                openModal('custom-confirm'); 
+                const ok = document.getElementById('btn-confirm-ok'); 
+                const cancel = document.getElementById('btn-confirm-cancel'); 
+                const nOk = ok.cloneNode(true); const nCancel = cancel.cloneNode(true); 
+                ok.parentNode.replaceChild(nOk, ok); cancel.parentNode.replaceChild(nCancel, cancel); 
+                nOk.onclick = () => { closeModal('custom-confirm'); resolve(true); }; 
+                nCancel.onclick = () => { closeModal('custom-confirm'); resolve(false); }; 
+            }); 
+        }
+        window.showCustomAlert = function(msg) { document.getElementById('custom-alert-msg').innerText = msg; openModal('custom-alert'); }
+        window.openMsgHelper = function(type) {
+            const r = allReservations.find(x => x.id === currentResId);
+            let msg = "";
+            const planName = r.servicePlan === 'royal' ? 'Royal VIP' : 'Standard Basic';
+            const price = r.servicePlan === 'royal' ? '700,000' : '400,000';
+            
+            if(type === 'deposit') msg = `[Signet] 예약 승인 안내\n\n안녕하세요 ${r.name} 신랑/신부님, 시그넷 웨딩입니다.\n요청하신 예식이 정상적으로 접수되었습니다. 아래 계좌로 예약금을 입금해주시면 최종 확정됩니다.\n\n- 상품: ${planName}\n- 금액: ${price}원\n- 계좌: 우리은행 1002-458-665389 정혜린\n\n감사합니다.`;
+            else if(type === 'confirm') msg = `[Signet] 예약 확정 안내\n\n안녕하세요 ${r.name}님, 입금이 확인되어 예약이 최종 확정되었습니다.\n- 일시: ${r.date} ${r.time}\n- 장소: ${r.venue}\n\n예식 3일 전 전담 매니저 배정 후 안내드리겠습니다. 감사합니다.`;
+            else if(type === 'result') msg = `[Signet] 서비스 완료 안내\n\n안녕하세요 ${r.name}님, 오늘 예식 서비스가 완료되었습니다. 최종 결과 리포트와 기록은 'My Lounge'에서 확인 가능합니다.\n\n결혼을 진심으로 축하드립니다.`;
+            
+            document.getElementById('notif-msg-content').value = msg;
+            const phone = r.phone.replace(/[^0-9]/g, '');
+            const ua = navigator.userAgent.toLowerCase();
+            document.getElementById('btn-send-sms').href = `sms:${phone}${ua.indexOf('iphone') > -1 ? '&' : '?'}body=${encodeURIComponent(msg)}`;
+            openModal('notification-helper');
+        }
+        
+        window.copyNotifMsg = function() { document.getElementById('notif-msg-content').select(); document.execCommand('copy'); showCustomAlert("메시지가 복사되었습니다."); }
+        window.approveReservation = async function() { await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { status: 'awaiting_payment' }); closeModal('admin-detail'); }
+        window.confirmPayment = async function() {
+            await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { status: 'confirmed' });
+            // 추천해 준 분의 짝꿍 추천 횟수 +1
+            const r = allReservations.find(x => x.id === currentResId);
+            if (r?.jjakgungCodeInput) { try { await window.setDoc(window.doc(window.db, ...BASE, 'referralCodes', r.jjakgungCodeInput), { count: window.increment(1) }, { merge: true }); } catch(e) { console.error(e); } }
+            closeModal('admin-detail');
+        }
+        window.completeReservation = async function() { await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { status: 'completed' }); closeModal('admin-detail'); }
+        window.saveAdminMemo = async function() { const val = document.getElementById('ad-memo').value; await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { internalMemo: val }); showCustomAlert("저장 완료"); }
+        
+        window.deleteReservation = async function() {
+            if(await showCustomConfirm("정말로 이 예약 건을 삭제하시겠습니까?\n삭제된 건은 휴지통(Trash)으로 이동됩니다.")) {
+                try {
+                    const r = allReservations.find(x => x.id === currentResId);
+                    await window.updateDoc(window.doc(window.db, ...BASE, 'reservations', currentResId), { status: 'deleted' });
+                    if (r?.date) await releaseDateIfFree(r.date, currentResId);
+                    closeModal('admin-detail');
+                    showCustomAlert("삭제되었습니다.");
+                } catch(e) {
+                    console.error(e);
+                    showCustomAlert("오류가 발생했습니다.");
+                }
+            }
+        }
+
+        // 고객 라운지 링크 복사
+        window.copyClientLoungeLink = function() {
+            if(!currentResId) return;
+            const r = allReservations.find(x => x.id === currentResId);
+            navigator.clipboard.writeText(`[Signet] ${r?.name || ''}님 My Lounge\n예약 코드: ${currentResId}\n${location.origin}/?lounge=${encodeURIComponent(currentResId)}`);
+            showCustomAlert("라운지 링크가 복사되었습니다.");
+        }
+
+        // 기존 예약의 짝꿍 코드를 referralCodes 목록으로 옮기고 추천 횟수를 다시 셈
+        window.syncReferralCodes = async function() {
+            if(!(await showCustomConfirm("모든 예약의 짝꿍 코드·추천 횟수와 마감 날짜 목록을 다시 정리할까요?"))) return;
+            const counts = {};
+            allReservations.forEach(r => { if(r.jjakgungCodeInput && ['confirmed','completed'].includes(r.status)) counts[r.jjakgungCodeInput] = (counts[r.jjakgungCodeInput] || 0) + 1; });
+            let n = 0;
+            for (const r of allReservations) {
+                if(!r.myJjakgungCode || r.status === 'deleted') continue;
+                const nm = r.name || ''; const masked = nm.length > 2 ? nm.substring(0,1) + '*' + nm.substring(2) : nm.substring(0,1) + '*';
+                await window.setDoc(window.doc(window.db, ...BASE, 'referralCodes', r.myJjakgungCode), { maskedName: masked, count: counts[r.myJjakgungCode] || 0 });
+                n++;
+            }
+            // 마감 날짜: 진행 중인 예약 날짜는 마감, 예약이 없는 날짜는 해제 (관리자가 직접 막은 날짜는 유지)
+            const active = new Set(allReservations.filter(isActive).map(r => r.date).filter(Boolean));
+            const snap = await window.getDocs(window.collection(window.db, ...BASE, 'bookedDates'));
+            let removed = 0;
+            for (const d of snap.docs) { if (!active.has(d.id) && !d.data().manual) { await window.deleteDoc(d.ref); removed++; } }
+            for (const date of active) await window.setDoc(window.doc(window.db, ...BASE, 'bookedDates', date), { createdAt: window.serverTimestamp() }, { merge: true });
+            showCustomAlert(`짝꿍 코드 ${n}개, 마감 날짜 ${active.size}개를 정리했습니다. (해제 ${removed}개)`);
+        }
+
+        // ===== 하루 한 팀: 날짜 관리 =====
+        function isActive(r) { return !['deleted', 'cancelled'].includes(r.status); }
+        function dupDate(r) { return isActive(r) && r.date && allReservations.some(x => x.id !== r.id && isActive(x) && x.date === r.date); }
+        async function releaseDateIfFree(date, exceptId) {
+            if (allReservations.some(x => x.id !== exceptId && isActive(x) && x.date === date)) return;
+            const ref = window.doc(window.db, ...BASE, 'bookedDates', date);
+            const snap = await window.getDoc(ref);
+            if (snap.exists() && !snap.data().manual) await window.deleteDoc(ref);
+        }
+        window.setDateClosed = async function(close) {
+            const date = document.getElementById('closeDateInput').value;
+            if (!date) return showCustomAlert("날짜를 선택해 주세요.");
+            const ref = window.doc(window.db, ...BASE, 'bookedDates', date);
+            if (close) { await window.setDoc(ref, { createdAt: window.serverTimestamp(), manual: true }); showCustomAlert(`${date} 날짜를 마감했습니다.`); }
+            else {
+                if (allReservations.some(x => isActive(x) && x.date === date)) return showCustomAlert("이 날짜에는 진행 중인 예약이 있어 해제할 수 없습니다.");
+                await window.deleteDoc(ref); showCustomAlert(`${date} 마감을 해제했습니다.`);
+            }
+        }
+    </script>
+</body>
+</html>
