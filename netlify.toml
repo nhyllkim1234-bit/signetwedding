@@ -17,6 +17,20 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+[[headers]]
+  for = "/ledger"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/ledger.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Referrer-Policy = "no-referrer"
+
 # 설명 문서와 규칙 파일은 웹에 공개하지 않음
 [[redirects]]
   from = "/README.md"

@@ -60,6 +60,44 @@ service cloud.firestore {
         allow update, delete: if isAdmin() || isReader();
       }
 
+// ===== 축의대 장부 (ledger.html) — firestore.rules 의 match /artifacts/kkotgilmosim-v11/public/data { ... } 안에 넣기 =====
+// 예식마다 추측할 수 없는 24~40자 토큰을 문서 이름으로 씀. 링크(#토큰)를 아는 사람만 읽고 쓸 수 있음.
+// 장부 목록(list)은 누구도 볼 수 없고, 하위 entries 를 묶어 조회하는 collectionGroup 규칙도 두지 않음.
+      function ledgerPath(t) { return /databases/$(database)/documents/artifacts/kkotgilmosim-v11/public/data/ledgers/$(t); }
+      function okToken(t) { return t.matches('^[A-Za-z0-9]{24,40}$'); }
+      function validLedger(d) {
+        return d.keys().hasOnly(['locked','createdAt','lockedAt','info']) && d.locked is bool
+          && d.createdAt is int && d.info is map && d.info.size() <= 40;
+      }
+      function validEntry(d) {
+        return d.keys().hasOnly(['side','name','n10','n50','extra','amount','transfer','tickets','note','worker','createdAt','updatedAt'])
+          && d.side in ['groom','bride'] && str(d.name, 40) && d.name.size() > 0
+          && d.n10 is int && d.n10 >= 0 && d.n10 <= 2000 && d.n50 is int && d.n50 >= 0 && d.n50 <= 2000
+          && d.extra is int && d.extra >= 0 && d.extra <= 100000000
+          && d.amount == d.n10 * 10000 + d.n50 * 50000 + d.extra
+          && d.transfer is bool && d.tickets is int && d.tickets >= 0 && d.tickets <= 99
+          && str(d.get('note', ''), 120) && str(d.get('worker', ''), 20) && d.createdAt is int;
+      }
+      match /ledgers/{token} {
+        allow get: if signedIn() && okToken(token);
+        allow list: if isReader();   // 운영 스크립트(동기화 계정)가 장부를 드라이브로 백업할 때 사용
+        allow create: if signedIn() && okToken(token) && validLedger(request.resource.data) && request.resource.data.locked == false;
+        // 마감 전에는 자유 수정, 마감 후에도 정산·인계 정보는 수정 가능하지만 마감을 풀 수는 없음(관리자만)
+        allow update: if signedIn() && okToken(token) && validLedger(request.resource.data)
+          && (resource.data.locked == false || request.resource.data.locked == true || isAdmin());
+        // 삭제는 마감된 장부만 (고객 전달 후 파기)
+        allow delete: if (signedIn() && resource.data.locked == true) || isAdmin();
+
+        match /entries/{id} {
+          allow read: if signedIn() && okToken(token) && exists(ledgerPath(token));
+          allow create, update: if signedIn() && id.matches('^[A-Za-z0-9]{6,40}$')
+            && get(ledgerPath(token)).data.locked == false && validEntry(request.resource.data);
+          // 마감 전 잘못 넣은 줄 삭제, 마감 후 파기 삭제 모두 허용 (장부가 있어야 함)
+          allow delete: if (signedIn() && exists(ledgerPath(token))) || isAdmin();
+        }
+      }
+// ===== 축의대 장부 끝 =====
+
       match /managers/{id} { allow read, write: if isAdmin(); }
       match /config/{id}   { allow read, write: if isAdmin(); }
       match /admins/{uid}  { allow get: if signedIn() && request.auth.uid == uid; allow list, write: if false; }

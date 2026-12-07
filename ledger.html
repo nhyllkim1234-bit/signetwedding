@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>시그넷웨딩 축의대 장부</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@500;700&display=swap">
+<style>
+/* VOICE: 예식장 접수대에서 빠르게, 고객에게는 정중한 문서로.
+   IDEA: 시그넷 축의대 장부(아이보리 종이, 금색 테두리)를 그대로 화면과 인쇄물로.
+   PICTURE: 상단 합계, 아래 입력지. 최종 장부 탭은 A4 쪽 미리보기 그 자체.
+   COLOUR and TYPE: 아이보리 #fbfaf7, 금색 #b08a4e, 먹색 #2b2925. 본문 Noto Sans KR, 표지 제목 Noto Serif KR.
+   LAYOUT: 휴대폰 한 손 입력 우선. 넓은 화면은 입력과 장부를 나란히. */
+:root{color-scheme:light;--bg:#fbfaf7;--paper:#fff;--line:#e6dfd2;--gold:#b08a4e;--gold2:#8a6a36;--ink:#2b2925;--mute:#7a746a;--g:#2f5d68;--b:#a8455f;--soft:#f3efe7;--warn:#a2620a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.brand{font-size:12px;letter-spacing:.3em;color:var(--gold);padding-top:14px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-end;padding:6px 0 12px;border-bottom:1px solid var(--gold)}
+h1{font:700 clamp(22px,4vw,30px)/1.15 "Noto Sans KR",sans-serif;margin:0}
+.sub{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:99px;background:var(--soft)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.pill.ok::before{background:#3b7a4a}.pill.lock::before{background:var(--b)}
+.banner{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:#f7e9ec;font-size:14px}
+.banner:empty{display:none}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card small{display:block;color:var(--mute);font-size:13px}
+.card b{font-size:clamp(18px,3.4vw,26px);font-weight:700}
+.card .s{font-size:13px;color:var(--mute)}
+.card.g b{color:var(--g)}.card.b b{color:var(--b)}
+nav.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav.tabs button{flex:1 0 auto;height:44px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:500}
+nav.tabs button[aria-selected=true]{background:var(--paper);box-shadow:0 1px 3px #0002;font-weight:700}
+section.view{display:none;padding:16px 0 80px}section.view.on{display:block}
+.two{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:24px;align-items:start}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+label.l{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button,.chip{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg.side button[aria-pressed=true][data-v=groom]{background:var(--g);border-color:var(--g)}
+.seg.side button[aria-pressed=true][data-v=bride]{background:var(--b);border-color:var(--b)}
+input.t,select.t,textarea.t{width:100%;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px}
+textarea.t{height:84px;padding:10px 12px;resize:vertical}
+.bills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cnt{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.cnt button{width:46px;height:52px;border:0;background:var(--soft);font-size:22px}
+.cnt input{flex:1;width:100%;height:52px;border:0;text-align:center;font-size:20px;font-weight:700;background:none}
+.total{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--soft);display:flex;justify-content:space-between;align-items:baseline}
+.total b{font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{height:38px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+.hint{font-size:13px;color:var(--mute);min-height:1.2em;margin-top:4px}.hint.w{color:var(--warn)}
+.go{display:flex;gap:8px;margin-top:14px}
+.go button{height:54px;border:0;border-radius:12px;font-size:17px;font-weight:700}
+.primary{flex:1;background:var(--ink);color:#fff}.primary:disabled{opacity:.4}
+.sec{padding:0 16px;background:var(--soft)}
+.btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:500}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.danger{color:var(--b);border-color:#e3c3cc}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools input{flex:1 1 180px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--paper)}
+.tools select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:16px;background:var(--paper)}
+table.list{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
+.list th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--gold)}
+.list td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.list .r{text-align:right}
+.list tbody tr{cursor:pointer}.list tbody tr:hover{background:var(--soft)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;color:#fff;margin-right:4px}
+.tag.g{background:var(--g)}.tag.b{background:var(--b)}
+.note{display:block;font-size:13px;color:var(--mute)}
+.pend{color:var(--warn);font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;margin:0 0 14px;background:var(--paper)}
+legend{font-weight:700;padding:0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+.checks label{display:flex;gap:6px;align-items:center;min-height:36px}
+.checks input{width:20px;height:20px}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.share code{flex:1 1 260px;padding:12px;border-radius:10px;background:var(--soft);overflow-wrap:anywhere;font-size:14px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+.toast[hidden]{display:none}.toast button{border:0;background:none;color:#fff;text-decoration:underline;font-weight:700}
+.dlg{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:30;padding:16px}
+.dlg[hidden]{display:none}.dlg .box{max-width:420px}
+/* ===== A4 report ===== */
+#pages{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pz{width:100%;display:flex;justify-content:center}
+.sheet{width:210mm;height:297mm;background:#fdfcf9;position:relative;padding:12mm 12mm;box-shadow:0 2px 12px #0002;font-family:"Noto Sans KR",sans-serif;color:#2b2925;overflow:hidden;flex:none}
+.frame{position:absolute;inset:7mm;border:.35mm solid var(--gold)}
+.sh-in{position:relative;height:100%;padding:4mm 6mm;display:flex;flex-direction:column}
+.sh-brand{font-size:8pt;letter-spacing:.45em;color:var(--gold);padding-bottom:2.5mm;border-bottom:.3mm solid var(--gold)}
+.sh-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:6.5pt;letter-spacing:.08em;color:var(--gold);padding-top:3mm}
+.cover{text-align:center;display:flex;flex-direction:column;flex:1}
+.cover .c1{margin-top:28mm;font-size:7.5pt;letter-spacing:.12em;color:var(--gold)}
+.cover h3{font:700 26pt/1 "Noto Sans KR",sans-serif;letter-spacing:.35em;margin:14mm 0 4mm;padding-left:.35em}
+.cover .c2{font-size:7.5pt;letter-spacing:.12em;color:var(--gold)}
+.cover .c3{margin-top:18mm;font-size:10pt}
+.cover hr{width:30mm;border:0;border-top:.35mm solid var(--gold);margin:10mm auto}
+.cover dl{margin:20mm auto 0;display:grid;grid-template-columns:28mm 70mm;gap:7mm 0;text-align:left;font-size:10pt}
+.cover dt{color:var(--gold);letter-spacing:.5em}
+.sh-h{font-size:17pt;font-weight:700;margin:6mm 0 1.5mm}
+.sh-s{font-size:8.5pt;color:#555;margin-bottom:6mm}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-bottom:6mm}
+.kp div{border:.3mm solid var(--gold);border-radius:3mm;padding:3.5mm 4mm}
+.kp small{display:block;font-size:7.5pt;color:#555;margin-bottom:2mm}.kp b{font-size:15pt}
+table.rp{width:100%;border-collapse:collapse;font-size:8pt}
+.rp th{background:#f3eee4;font-weight:500;padding:2.4mm 2mm;border-top:.35mm solid var(--gold);border-bottom:.35mm solid var(--gold)}
+.rp td{padding:2.2mm 2mm;border-bottom:.25mm solid #d9cdb6;text-align:center}
+.rp td.r{text-align:right}.rp td.l{text-align:left}
+.rp.led td{padding:1.15mm 2mm;height:7.9mm}
+.memo h4{font-size:11pt;margin:7mm 0 3mm}
+.memo ul{margin:0;padding-left:4mm;font-size:8pt;line-height:1.9}
+.hand{font-size:8.5pt;line-height:1.6}
+.hand h3{text-align:center;font:700 15pt "Noto Serif KR",serif;margin:2mm 0 0}
+.hand .en{text-align:center;font:700 8pt "Noto Serif KR",serif;letter-spacing:.1em;margin-bottom:4mm}
+.hand h5{font-size:9pt;margin:5mm 0 2mm}
+.hand table{width:100%;border-collapse:collapse}
+.hand td,.hand th{border-top:.25mm solid #999;border-bottom:.25mm solid #999;padding:1.8mm 2mm;text-align:left;vertical-align:top}
+.hand th{background:#f1f1f1;width:24mm;font-weight:700}
+.hand .ok{width:18mm;text-align:center}
+.hand .spec{border:.3mm solid #555;min-height:28mm;padding:2mm 3mm;white-space:pre-wrap}
+.hand .sig{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:4mm}
+.hand .foot{text-align:center;font:700 8pt "Noto Serif KR",serif;letter-spacing:.06em;margin-top:auto}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+ .sum{grid-template-columns:1fr 1fr}.sum .card:first-child{grid-column:1/-1}
+ .list thead{display:none}.list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 2px;border-bottom:1px solid var(--line)}
+ .list td{border:0;padding:2px 6px}.list td.c-no,.list td.c-bill{display:none}.list td.c-amt{grid-row:1;grid-column:2;font-weight:700}
+}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ body>*:not(#app){display:none!important}#app>*:not(main){display:none!important}
+ main>*:not(#v-report){display:none!important}#v-report{display:block!important;padding:0}
+ #v-report>.no-print{display:none!important}
+ #pages{gap:0;display:block}.pz{display:block;zoom:1!important;height:auto!important}
+ .sheet{box-shadow:none;page-break-after:always;break-after:page;zoom:1!important}
+ .sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="wrap">
+ <div class="brand">SIGNET WEDDING</div>
+ <div class="head">
+  <div><h1 id="title">축의대 장부</h1><div class="sub" id="subtitle">예식 정보를 불러오는 중입니다</div></div>
+  <span class="pill" id="conn">연결 중</span>
+ </div>
+ <div class="banner" id="banner"></div>
+</header>
+
+<!-- 새 장부 만들기 -->
+<section class="wrap view" id="v-new">
+ <div class="box" style="max-width:560px;margin:20px auto">
+  <h2>새 예식 장부 만들기</h2>
+  <p class="sub" style="margin:0 0 6px">예식마다 장부를 하나씩 만듭니다. 만들면 그 예식 전용 링크가 생기고, 링크를 받은 매니저는 로그인 없이 바로 입력합니다.</p>
+  <label class="l" for="nCust">고객명</label><input class="t" id="nCust" maxlength="30" placeholder="예: 홍길동">
+  <div class="grid">
+   <div><label class="l" for="nDate">예식일</label><input class="t" id="nDate" type="date"></div>
+   <div><label class="l" for="nTime">예식 시간</label><input class="t" id="nTime" type="time"></div>
+  </div>
+  <label class="l" for="nVenue">예식장</label><input class="t" id="nVenue" maxlength="60">
+  <label class="l">운영</label>
+  <div class="seg" id="nMode" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-v="both" aria-pressed="true">양가 통합</button><button type="button" data-v="groom" aria-pressed="false">신랑측 단독</button><button type="button" data-v="bride" aria-pressed="false">신부측 단독</button></div>
+  <div class="go"><button class="primary" id="nMake" type="button">장부 만들기</button></div>
+ </div>
+</section>
+
+<main class="wrap" id="main" hidden>
+ <div class="sum">
+  <div class="card"><small>현금 축의금 기록 합계</small><b class="num" id="sAll">0원</b><div class="s" id="sAllS"></div></div>
+  <div class="card g"><small>신랑측</small><b class="num" id="sG">0원</b><div class="s" id="sGS"></div></div>
+  <div class="card b"><small>신부측</small><b class="num" id="sB">0원</b><div class="s" id="sBS"></div></div>
+ </div>
+ <nav class="tabs" role="tablist">
+  <button role="tab" data-t="entry" aria-selected="true">입력</button>
+  <button role="tab" data-t="list" aria-selected="false">장부</button>
+  <button role="tab" data-t="settle" aria-selected="false">정산·인계</button>
+  <button role="tab" data-t="report" aria-selected="false">최종 장부</button>
+ </nav>
+
+ <!-- 입력 -->
+ <section class="view on" id="v-entry">
+  <div class="two">
+   <form class="box" id="f" autocomplete="off" novalidate>
+    <h2><span id="fTitle">새 접수</span><span style="display:flex;gap:6px"><button class="btn danger" type="button" id="fDel" hidden>삭제</button><button class="btn" type="button" id="fCancel" hidden>수정 취소</button></span></h2>
+    <div class="seg side" id="fSide"><button type="button" data-v="groom" aria-pressed="true">신랑측</button><button type="button" data-v="bride" aria-pressed="false">신부측</button></div>
+    <label class="l" for="fName">이름</label>
+    <input class="t" id="fName" maxlength="40" placeholder="봉투에 적힌 이름 (혼주는 '홍길동(혼주)')" enterkeyhint="next">
+    <div class="hint" id="fDup"></div>
+    <div class="seg" id="fPay" style="margin-top:4px"><button type="button" data-v="cash" aria-pressed="true">현금 봉투</button><button type="button" data-v="transfer" aria-pressed="false">계좌이체</button></div>
+    <div id="cashBox">
+     <div class="bills">
+      <div><label class="l" for="f10">만원권 (매)</label><div class="cnt"><button type="button" data-d="f10:-1" aria-label="만원권 한 장 빼기">−</button><input id="f10" inputmode="numeric" value="0"><button type="button" data-d="f10:1" aria-label="만원권 한 장 더하기">+</button></div></div>
+      <div><label class="l" for="f50">오만원권 (매)</label><div class="cnt"><button type="button" data-d="f50:-1" aria-label="오만원권 한 장 빼기">−</button><input id="f50" inputmode="numeric" value="0"><button type="button" data-d="f50:1" aria-label="오만원권 한 장 더하기">+</button></div></div>
+     </div>
+     <div class="chips" id="fQuick"></div>
+     <label class="l" for="fEtc">기타 금액 (수표, 오천원권 등, 원)</label>
+     <input class="t num" id="fEtc" inputmode="numeric" placeholder="0">
+     <div class="total"><span>축의금</span><b class="num" id="fTotal">0원</b></div>
+    </div>
+    <div class="bills">
+     <div><label class="l" for="fTk">식권 (장)</label><div class="cnt"><button type="button" data-d="fTk:-1" aria-label="식권 한 장 빼기">−</button><input id="fTk" inputmode="numeric" value="1"><button type="button" data-d="fTk:1" aria-label="식권 한 장 더하기">+</button></div></div>
+     <div><label class="l" for="fWorker">접수자</label><input class="t" id="fWorker" maxlength="20" placeholder="예: 신랑측 1번"></div>
+    </div>
+    <label class="l" for="fNote">비고</label>
+    <input class="t" id="fNote" maxlength="120" placeholder="예: 팔찌 반납, 금액 3회 확인">
+    <div class="chips" id="fNoteChips"></div>
+    <div class="go"><button class="primary" type="submit" id="fSave">등록</button></div>
+   </form>
+   <div class="box">
+    <h2>최근 접수 <span class="sub" id="recentCount"></span></h2>
+    <table class="list"><tbody id="recent"></tbody></table>
+    <div class="empty" id="recentEmpty">아직 접수가 없습니다.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 장부 -->
+ <section class="view" id="v-list">
+  <div class="tools">
+   <input id="q" type="search" placeholder="이름, 비고, 접수자로 찾기">
+   <select id="qSide" aria-label="측"><option value="">전체</option><option value="groom">신랑측</option><option value="bride">신부측</option></select>
+   <select id="qPay" aria-label="받은 방법"><option value="">현금·이체 모두</option><option value="cash">현금</option><option value="transfer">계좌이체</option></select>
+   <button class="btn" id="csv" type="button">엑셀(CSV) 받기</button>
+  </div>
+  <p class="sub" id="listCount"></p>
+  <table class="list">
+   <thead><tr><th>연번</th><th>이름 · 비고</th><th class="r">만원권</th><th class="r">오만원권</th><th class="r">축의금</th><th class="r">식권</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="listEmpty">접수가 없습니다.</div>
+ </section>
+
+ <!-- 정산·인계 -->
+ <section class="view" id="v-settle">
+  <fieldset><legend>예식 정보</legend><div class="grid">
+   <div><label class="l" for="mCust">고객명</label><input class="t" id="mCust" maxlength="30"></div>
+   <div><label class="l" for="mDate">예식일</label><input class="t" id="mDate" type="date"></div>
+   <div><label class="l" for="mTime">예식 시간</label><input class="t" id="mTime" type="time"></div>
+   <div><label class="l" for="mVenue">예식장</label><input class="t" id="mVenue" maxlength="60"></div>
+   <div><label class="l" for="mMode">운영</label><select class="t" id="mMode"><option value="both">양가 통합</option><option value="groom">신랑측 단독</option><option value="bride">신부측 단독</option></select></div>
+   <div><label class="l" for="mGroom">신랑 이름</label><input class="t" id="mGroom" maxlength="20"></div>
+   <div><label class="l" for="mBride">신부 이름</label><input class="t" id="mBride" maxlength="20"></div>
+  </div></fieldset>
+  <fieldset><legend>식권 최종 소진</legend>
+   <p class="sub" style="margin:6px 0 0">장부 식권 기록에 사전 지급, 반납, 마감 후 추가를 반영한 실제 소진 수입니다. 비워 두면 장부 기록과 같게 나갑니다.</p>
+   <div class="grid">
+    <div><label class="l" for="mTkG">신랑측 최종 소진 (장)</label><input class="t" id="mTkG" inputmode="numeric"></div>
+    <div><label class="l" for="mTkB">신부측 최종 소진 (장)</label><input class="t" id="mTkB" inputmode="numeric"></div>
+   </div></fieldset>
+  <fieldset><legend>인계 내역</legend><div class="grid">
+   <div><label class="l" for="mBad">미기재·훼손 봉투 (매)</label><input class="t" id="mBad" inputmode="numeric"></div>
+   <div><label class="l" for="mBook">방명록 (권)</label><input class="t" id="mBook" inputmode="numeric"></div>
+   <div><label class="l" for="mTkIn">식권 수령 (매)</label><input class="t" id="mTkIn" inputmode="numeric"></div>
+   <div><label class="l" for="mTkUse">식권 사용 (매)</label><input class="t" id="mTkUse" inputmode="numeric" placeholder="비우면 최종 소진 합계"></div>
+   <div><label class="l" for="mGiftIn">답례품 수령 (개)</label><input class="t" id="mGiftIn" inputmode="numeric"></div>
+   <div><label class="l" for="mGiftOut">답례품 지급 (개)</label><input class="t" id="mGiftOut" inputmode="numeric"></div>
+  </div>
+  <div class="checks" id="mEtc"><label><input type="checkbox" value="화환 리본">화환 리본</label><label><input type="checkbox" value="당일 액자/이젤">당일 액자/이젤</label><label><input type="checkbox" value="주차권">주차권</label></div>
+  <label class="l" for="mEtcText">기타 부속물</label><input class="t" id="mEtcText" maxlength="60">
+  </fieldset>
+  <fieldset><legend>정산 검수 및 운영 메모</legend>
+   <label class="l" for="mNotes">한 줄에 하나씩 적으면 최종 장부 정산 요약에 그대로 들어갑니다</label>
+   <textarea class="t" id="mNotes" maxlength="2000" style="height:140px" placeholder="신랑측 식권: 장부 92장 + 사전 혼주 5장 - 반납 2장 = 95장&#10;신부측 홍길동 님 110,000원: 금액 특이하여 3차례 확인"></textarea>
+   <label class="l" for="mSpecial">인계확인서 현장 특이사항 및 상호 합의사항</label>
+   <textarea class="t" id="mSpecial" maxlength="1000"></textarea>
+  </fieldset>
+  <fieldset><legend>인계자 · 인수자</legend><div class="grid">
+   <div><label class="l" for="mMgr">담당 매니저</label><input class="t" id="mMgr" maxlength="20"></div>
+   <div><label class="l" for="mMgrTel">매니저 연락처</label><input class="t" id="mMgrTel" maxlength="20" inputmode="tel"></div>
+   <div><label class="l" for="mRcv">인수자</label><input class="t" id="mRcv" maxlength="20"></div>
+   <div><label class="l" for="mRcvTel">인수자 연락처</label><input class="t" id="mRcvTel" maxlength="20" inputmode="tel"></div>
+   <div><label class="l" for="mRcvRel">계약자와의 관계</label><select class="t" id="mRcvRel"><option value="">선택</option><option>본인</option><option>가족</option><option>대리인</option></select></div>
+  </div>
+  <div class="checks"><label><input type="checkbox" id="mId">인수자 신분증 확인</label></div></fieldset>
+  <div class="go" style="max-width:560px"><button class="primary" type="button" id="mSave">정산·인계 정보 저장</button></div>
+  <fieldset style="margin-top:24px"><legend>장부 링크와 마감</legend>
+   <p class="sub">이 링크를 받은 사람은 로그인 없이 이 예식 장부를 보고 입력할 수 있습니다. 이 예식 매니저에게만 보내 주세요.</p>
+   <div class="share"><code id="link"></code><button class="btn gold" type="button" id="copyLink">링크 복사</button></div>
+   <p class="sub" id="lockState"></p>
+   <div class="share"><button class="btn" type="button" id="lockBtn">입력 마감하기</button><button class="btn danger" type="button" id="purgeBtn">장부 완전히 삭제</button></div>
+  </fieldset>
+ </section>
+
+ <!-- 최종 장부 -->
+ <section class="view" id="v-report">
+  <div class="no-print box" style="margin-bottom:14px">
+   <h2>고객 전달용 최종 장부</h2>
+   <p class="sub" style="margin:0 0 10px">표지, 정산 요약, 측별 장부, 인계확인서가 A4로 정리됩니다. 'PDF로 저장'을 누르고 인쇄 화면에서 대상을 'PDF로 저장'으로 고르세요. 휴대폰은 공유 버튼의 인쇄에서 PDF로 저장할 수 있습니다.</p>
+   <div class="share"><button class="btn gold" type="button" id="printBtn">PDF로 저장 · 인쇄</button>
+    <label class="checks" style="margin:0"><label><input type="checkbox" id="incHand" checked>인계확인서 포함</label></label></div>
+  </div>
+  <div id="pages"></div>
+ </section>
+</main>
+</div>
+
+<div class="dlg" id="dlg" hidden><div class="box"><h2 id="dlgT"></h2><p id="dlgM" style="margin:0 0 12px"></p><input class="t" id="dlgIn" hidden><div class="go"><button class="sec" type="button" id="dlgNo">취소</button><button class="primary" type="button" id="dlgYes">확인</button></div></div></div>
+<div class="toast" id="toast" hidden><span id="toastM"></span><button type="button" id="toastU" hidden>되돌리기</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
+const nf=n=>(Number(n)||0).toLocaleString('ko-KR');
+const int=v=>{const n=parseInt(String(v??'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
+const intOrNull=v=>String(v??'').trim()===''?null:int(v);
+const SIDE={groom:'신랑측',bride:'신부측'},MODE={both:'양가 통합',groom:'신랑측 단독',bride:'신부측 단독'};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const FB='https://www.gstatic.com/firebasejs/11.6.1/';
+const BASE='artifacts/kkotgilmosim-v11/public/data/ledgers';
+const TOKEN_RE=/^[A-Za-z0-9]{24,40}$/;
+
+let token=null,api=null,meta={info:{}},entries=[],editId=null,locked=false,demo=false;
+const st={side:'groom',pay:'cash'};
+
+/* ---------------- data layer ---------------- */
+async function firebaseApi(tk){
+ const [{initializeApp},A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+ const app=initializeApp({apiKey:"AIzaSyDuzFEE53Mi_rw_o1JGo_cWhhaPbipKWIg",authDomain:"ggotgilmosim.firebaseapp.com",projectId:"ggotgilmosim",storageBucket:"ggotgilmosim.firebasestorage.app",messagingSenderId:"78582321970",appId:"1:78582321970:web:3e9a941e71ea48d827fd2b"},'ledger');
+ let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+ const auth=A.getAuth(app);
+ await new Promise((ok,no)=>{const u=A.onAuthStateChanged(auth,x=>{if(x){u();ok()}else A.signInAnonymously(auth).catch(no)})});
+ const L=t=>F.doc(fs,BASE+'/'+t),E=(t,id)=>F.doc(fs,BASE+'/'+t+'/entries/'+id),C=t=>F.collection(fs,BASE+'/'+t+'/entries');
+ return {
+  create:(t,info)=>F.setDoc(L(t),{locked:false,createdAt:Date.now(),info}),
+  watchMeta:(cb,err)=>F.onSnapshot(L(tk),{includeMetadataChanges:true},s=>cb(s.exists()?s.data():null,s.metadata),err),
+  watchEntries:(cb,err)=>F.onSnapshot(C(tk),{includeMetadataChanges:true},s=>cb(s.docs.map(d=>({id:d.id,...d.data(),_p:d.metadata.hasPendingWrites})),s.metadata),err),
+  set:(id,d)=>F.setDoc(E(tk,id),d),
+  del:id=>F.deleteDoc(E(tk,id)),
+  meta:d=>F.updateDoc(L(tk),d),
+  purge:async()=>{const s=await F.getDocs(C(tk));for(let i=0;i<s.docs.length;i+=400){const b=F.writeBatch(fs);s.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}await F.deleteDoc(L(tk))}
+ };
+}
+function demoApi(){
+ const names=['김민준','이서연','박지훈','최유진','정현우','강수빈','조은비','윤도현','장하늘','임지아','한서준','오다은','서지호','신예린','권태양'];
+ let m={locked:false,createdAt:Date.now(),info:{cust:'예시 고객',date:'2026-12-20',time:'13:00',venue:'예시 웨딩홀',mode:'both'}};
+ let es=names.map((n,i)=>{const t=i%5===3,n50=t?0:[2,4,2,6,1,2,4,3][i%8],n10=t?0:(i%7===2?10:0);return {id:'d'+i,side:i%2?'bride':'groom',name:n+(i===0?'(혼주)':''),n10,n50,extra:0,amount:n10*1e4+n50*5e4,transfer:t,tickets:i%6===1?2:1,note:t?'계좌이체':i===5?'팔찌 반납':'',worker:i%2?'신부측 1번':'신랑측 1번',createdAt:Date.now()-(15-i)*60000}});
+ let mc,ec;const fire=()=>{mc&&mc(structuredClone(m),{});ec&&ec(es.map(e=>({...e})),{fromCache:false})};
+ return {create:async()=>{},watchMeta:cb=>{mc=cb;setTimeout(fire)},watchEntries:cb=>{ec=cb;setTimeout(fire)},
+  set:async(id,d)=>{const i=es.findIndex(e=>e.id===id);i>-1?es[i]={id,...d}:es.push({id,...d});fire()},
+  del:async id=>{es=es.filter(e=>e.id!==id);fire()},meta:async d=>{for(const k in d){const p=k.split('.');if(p.length>1){m[p[0]]=m[p[0]]||{};m[p[0]][p[1]]=d[k]}else m[k]=d[k]}fire()},
+  purge:async()=>{es=[];fire()}};
+}
+
+/* ---------------- helpers ---------------- */
+function conn(cls,t){const c=$('conn');c.className='pill '+cls;c.textContent=t}
+let tt;function toast(m,undo){$('toastM').textContent=m;const u=$('toastU');u.hidden=!undo;u.onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)}
+function ask(title,msg,typeWord){return new Promise(ok=>{$('dlgT').textContent=title;$('dlgM').textContent=msg;const i=$('dlgIn');i.hidden=!typeWord;i.value='';i.placeholder=typeWord||'';$('dlg').hidden=false;
+ $('dlgYes').onclick=()=>{if(typeWord&&i.value.trim()!==typeWord){i.focus();return}$('dlg').hidden=true;ok(true)};$('dlgNo').onclick=()=>{$('dlg').hidden=true;ok(false)}})}
+const fail=e=>{console.error(e);toast(e&&e.code==='permission-denied'?(locked?'마감된 장부라 바꿀 수 없습니다':'권한이 없어 저장하지 못했습니다'):'저장하지 못했습니다. 신호를 확인하세요')};
+function newToken(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(28));return Array.from(r,x=>a[x%a.length]).join('')}
+const dateText=(d,t)=>{if(!d)return '';const x=new Date(d+'T00:00:00');if(isNaN(x))return d;return `${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일 ${'일월화수목금토'[x.getDay()]}요일${t?' '+t:''}`};
+const dateDot=(d)=>{if(!d)return '';const x=new Date(d+'T00:00:00');if(isNaN(x))return d;return `${x.getFullYear()}.${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')} (${'일월화수목금토'[x.getDay()]})`};
+function ordered(){return entries.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
+function serials(){const m={},c={groom:0,bride:0};for(const e of ordered())m[e.id]=++c[e.side==='bride'?'bride':'groom'];return m}
+function stats(list){const cash=list.filter(e=>!e.transfer);return {n:list.length,amt:cash.reduce((s,e)=>s+(+e.amount||0),0),tr:list.filter(e=>e.transfer).length,n10:list.reduce((s,e)=>s+(+e.n10||0),0),n50:list.reduce((s,e)=>s+(+e.n50||0),0),extra:list.reduce((s,e)=>s+(+e.extra||0),0),tk:list.reduce((s,e)=>s+(+e.tickets||0),0)}}
+
+/* ---------------- entry form ---------------- */
+const NOTES=['팔찌 반납','식권만','빈 봉투','금액 재확인','식권/축의 추가','혼주'];
+$('fNoteChips').innerHTML=NOTES.map(n=>`<button type="button" class="chip" data-v="${n}">${n}</button>`).join('');
+$('fQuick').innerHTML=[[0,1,'5만'],[0,2,'10만'],[0,3,'15만'],[0,4,'20만'],[0,6,'30만'],[0,10,'50만'],[10,0,'만원권 10장']].map(([a,b,l])=>`<button type="button" class="chip" data-q="${a},${b}">${l}</button>`).join('');
+function press(box,v){for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===v))}
+function fAmount(){return int($('f10').value)*10000+int($('f50').value)*50000+int($('fEtc').value)}
+function fRefresh(){$('fTotal').textContent=won(fAmount());$('cashBox').hidden=st.pay==='transfer';dup()}
+$('fSide').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.side=b.dataset.v;press($('fSide'),st.side);ls.set('lg-side',st.side)};
+$('fPay').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.pay=b.dataset.v;press($('fPay'),st.pay);fRefresh()};
+$('f').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const [id,d]=b.dataset.d.split(':');$(id).value=Math.max(0,int($(id).value)+Number(d));fRefresh()});
+$('fQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const [a,c]=b.dataset.q.split(',');$('f10').value=a;$('f50').value=c;fRefresh()};
+$('fNoteChips').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const cur=$('fNote').value.trim();if(!cur.includes(b.dataset.v))$('fNote').value=cur?cur+', '+b.dataset.v:b.dataset.v};
+for(const id of ['f10','f50','fEtc','fTk'])$(id).addEventListener('input',()=>{if(id==='fEtc'){const v=int($(id).value);$(id).value=v?nf(v):''}fRefresh()});
+for(const id of ['f10','f50','fTk'])$(id).addEventListener('focus',e=>e.target.select());
+$('fName').addEventListener('input',dup);
+$('fName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('f50').focus()}});
+$('fWorker').value=ls.get('lg-worker')||'';$('fWorker').oninput=()=>ls.set('lg-worker',$('fWorker').value.trim());
+function dup(){const n=$('fName').value.trim(),h=$('fDup');const s=n?entries.filter(e=>e.name===n&&e.id!==editId):[];h.className='hint'+(s.length?' w':'');
+ h.textContent=s.length?`같은 이름 ${s.length}건 있음: `+s.slice(0,3).map(e=>`${SIDE[e.side]} ${e.transfer?'계좌이체':won(e.amount)}`).join(', '):''}
+function fReset(){editId=null;$('fName').value='';$('f10').value=0;$('f50').value=0;$('fEtc').value='';$('fTk').value=1;$('fNote').value='';st.pay='cash';press($('fPay'),'cash');
+ $('fTitle').textContent='새 접수';$('fSave').textContent='등록';$('fCancel').hidden=true;$('fDel').hidden=true;fRefresh()}
+function fEdit(id){const e=entries.find(x=>x.id===id);if(!e)return;editId=id;$('fName').value=e.name||'';$('f10').value=e.n10||0;$('f50').value=e.n50||0;$('fEtc').value=e.extra?nf(e.extra):'';$('fTk').value=e.tickets??0;$('fNote').value=e.note||'';
+ st.side=e.side==='bride'?'bride':'groom';press($('fSide'),st.side);st.pay=e.transfer?'transfer':'cash';press($('fPay'),st.pay);
+ $('fTitle').textContent='접수 수정 · '+e.name;$('fSave').textContent='수정 저장';$('fCancel').hidden=false;$('fDel').hidden=false;fRefresh();tab('entry');$('fName').focus()}
+$('fCancel').onclick=fReset;
+$('fDel').onclick=async()=>{const e=entries.find(x=>x.id===editId);if(!e||locked)return;if(!await ask('이 접수를 삭제할까요?',`${e.name} (${SIDE[e.side]}) 접수를 장부에서 지웁니다.`))return;
+ const {id,_p,...d}=e;api.del(id).catch(fail);fReset();toast(`${e.name} 삭제했습니다`,()=>api.set(id,d).catch(fail))};
+let zeroOk=0;
+$('f').onsubmit=e=>{e.preventDefault();if(locked){toast('마감된 장부입니다');return}
+ const name=$('fName').value.trim();if(!name){toast('이름을 입력하세요');$('fName').focus();return}
+ const transfer=st.pay==='transfer',n10=transfer?0:int($('f10').value),n50=transfer?0:int($('f50').value),extra=transfer?0:int($('fEtc').value);
+ if(!transfer&&!n10&&!n50&&!extra&&Date.now()-zeroOk>6000){zeroOk=Date.now();toast('금액이 0원입니다. 식권만 받는 경우면 등록을 한 번 더 누르세요');return}
+ let note=$('fNote').value.trim();if(transfer&&!note.includes('계좌이체'))note=note?'계좌이체, '+note:'계좌이체';
+ const old=editId&&entries.find(x=>x.id===editId);
+ const d={side:st.side,name,n10,n50,extra,amount:n10*10000+n50*50000+extra,transfer,tickets:Math.min(99,int($('fTk').value)),note:note.slice(0,120),worker:$('fWorker').value.trim().slice(0,20),createdAt:old?old.createdAt:Date.now()};
+ if(old)d.updatedAt=Date.now();
+ const id=editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+ api.set(id,d).catch(fail);
+ toast(old?`${name} 수정했습니다`:`${name} ${transfer?'계좌이체':won(d.amount)} 등록했습니다`);
+ fReset();$('fName').focus();
+};
+
+/* ---------------- list ---------------- */
+function rowHtml(e,no,short){
+ const amt=e.transfer?'<span class="note" style="display:inline">계좌이체</span>':won(e.amount);
+ return `<tr data-id="${esc(e.id)}"><td class="c-no num">${no}</td><td><span class="tag ${e.side==='bride'?'b':'g'}">${SIDE[e.side]||''}</span><b>${esc(e.name)}</b>${e._p?' <span class="pend">전송 대기</span>':''}${e.note?`<span class="note">${esc(e.note)}</span>`:''}${short&&e.worker?`<span class="note">${esc(e.worker)}</span>`:''}</td>
+ ${short?'':`<td class="c-bill r num">${e.n10||''}</td><td class="c-bill r num">${e.n50||''}</td>`}<td class="c-amt r num">${amt}</td>${short?'':`<td class="r num">${e.tickets||''}</td>`}</tr>`}
+function renderList(){
+ const sn=serials(),q=$('q').value.trim(),fs=$('qSide').value,fp=$('qPay').value;
+ const l=ordered().reverse().filter(e=>(!fs||e.side===fs)&&(!fp||(fp==='transfer')===!!e.transfer)&&(!q||[e.name,e.note,e.worker].join(' ').includes(q)));
+ $('rows').innerHTML=l.map(e=>rowHtml(e,sn[e.id])).join('');$('listEmpty').hidden=l.length>0;
+ const s=stats(l);$('listCount').textContent=l.length===entries.length?`${l.length}건`:`${entries.length}건 중 ${l.length}건 · 현금 ${won(s.amt)}`;
+ const r=ordered().reverse().slice(0,8);$('recent').innerHTML=r.map(e=>rowHtml(e,sn[e.id],true)).join('');$('recentEmpty').hidden=r.length>0;$('recentCount').textContent=entries.length?`전체 ${entries.length}건`:'';
+}
+for(const id of ['rows','recent'])$(id).onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr&&!locked)fEdit(tr.dataset.id)};
+for(const id of ['q','qSide','qPay'])$(id).addEventListener('input',renderList);
+$('csv').onclick=()=>{
+ const sn=serials(),h=['구분','연번','이름','만원권','오만원권','기타금액','축의금(원)','계좌이체','식권','비고','접수자','접수시간'];
+ const rows=['groom','bride'].flatMap(s=>ordered().filter(e=>e.side===s)).map(e=>[SIDE[e.side],sn[e.id],e.name,e.n10||'',e.n50||'',e.extra||'',e.transfer?'':e.amount,e.transfer?'O':'',e.tickets||'',e.note||'',e.worker||'',new Date(e.createdAt).toLocaleString('ko-KR')]);
+ const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const blob=new Blob(['﻿'+[h,...rows].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`축의대장부_${meta.info.cust||''}_${meta.info.date||''}.csv`;document.body.appendChild(a);a.click();a.remove();
+};
+
+/* ---------------- totals ---------------- */
+function renderSum(){
+ const g=stats(entries.filter(e=>e.side==='groom')),b=stats(entries.filter(e=>e.side==='bride')),a=stats(entries);
+ $('sAll').textContent=won(a.amt);$('sAllS').textContent=`${a.n}건 · 계좌이체 ${a.tr}건 · 식권 ${a.tk}장 · 만원권 ${a.n10}매 · 오만원권 ${a.n50}매`;
+ $('sG').textContent=won(g.amt);$('sGS').textContent=`${g.n}건 · 식권 ${g.tk}장`;$('sB').textContent=won(b.amt);$('sBS').textContent=`${b.n}건 · 식권 ${b.tk}장`;
+}
+
+/* ---------------- settle ---------------- */
+const MF={mCust:'cust',mDate:'date',mTime:'time',mVenue:'venue',mMode:'mode',mGroom:'groom',mBride:'bride',mTkG:'tkG',mTkB:'tkB',mBad:'bad',mBook:'book',mTkIn:'tkIn',mTkUse:'tkUse',mGiftIn:'giftIn',mGiftOut:'giftOut',mEtcText:'etcText',mNotes:'notes',mSpecial:'special',mMgr:'mgr',mMgrTel:'mgrTel',mRcv:'rcv',mRcvTel:'rcvTel',mRcvRel:'rcvRel'};
+let settleDirty=false;
+function fillSettle(){if(settleDirty)return;const i=meta.info||{};for(const id in MF)$(id).value=i[MF[id]]??(id==='mMode'?'both':'');
+ for(const c of $('mEtc').querySelectorAll('input'))c.checked=(i.etc||[]).includes(c.value);$('mId').checked=!!i.idChecked}
+$('v-settle').addEventListener('input',e=>{if(e.target.closest('fieldset')&&!e.target.closest('.share'))settleDirty=true});
+$('mSave').onclick=()=>{const info={};for(const id in MF){const v=$(id).value.trim();info[MF[id]]=v}
+ info.etc=[...$('mEtc').querySelectorAll('input:checked')].map(c=>c.value);info.idChecked=$('mId').checked;
+ api.meta({info}).then(()=>{}).catch(fail);settleDirty=false;meta.info=info;renderAll();toast('정산·인계 정보를 저장했습니다')};
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText($('link').textContent);toast('링크를 복사했습니다')}catch(e){toast('복사하지 못했습니다. 주소를 길게 눌러 복사하세요')}};
+$('lockBtn').onclick=async()=>{if(locked)return;if(!await ask('입력을 마감할까요?','마감하면 이 링크로는 더 이상 접수를 추가·수정·삭제할 수 없습니다. 정산·인계 정보와 최종 장부 출력은 계속 할 수 있습니다. 마감은 되돌릴 수 없습니다.'))return;
+ api.meta({locked:true,lockedAt:Date.now()}).catch(fail)};
+$('purgeBtn').onclick=async()=>{if(!locked){toast('먼저 입력을 마감한 뒤, 최종 장부 PDF를 고객에게 전달하고 삭제하세요');return}
+ if(!await ask('장부를 완전히 삭제할까요?','하객 이름과 금액이 서버에서 모두 지워지고 되살릴 수 없습니다. 최종 장부 PDF를 고객에게 전달했는지 확인하세요. 계속하려면 아래에 삭제 라고 적으세요.','삭제'))return;
+ try{await api.purge();toast('장부를 삭제했습니다');setTimeout(()=>{location.hash='';location.reload()},1500)}catch(e){fail(e)}};
+
+/* ---------------- report ---------------- */
+const PER=25;
+function sheet(inner,brand=true){return `<div class="pz"><div class="sheet"><div class="frame"></div><div class="sh-in">${brand?'<div class="sh-brand">SIGNET WEDDING</div>':''}${inner}<div class="sh-foot"><span>SIGNET WEDDING · PREMIUM WEDDING CONCIERGE</span><span>CONFIDENTIAL</span></div></div></div></div>`}
+function renderReport(){
+ const i=meta.info||{},mode=i.mode||'both',sides=mode==='both'?['groom','bride']:[mode];
+ const cust=i.cust?esc(i.cust)+' 고객님':'고객명 미입력',sub=`${cust} · ${esc(dateDot(i.date))} · ${esc(i.venue||'')}`;
+ const S={groom:stats(entries.filter(e=>e.side==='groom')),bride:stats(entries.filter(e=>e.side==='bride'))},A=stats(entries);
+ const fin={groom:intOrNull(i.tkG)??S.groom.tk,bride:intOrNull(i.tkB)??S.bride.tk};
+ let h='';
+ h+=sheet(`<div class="cover"><div class="c1">PREMIUM WEDDING CONCIERGE</div><h3>축의대장부</h3><div class="c2">GUESTBOOK &amp; REGISTRY</div><div class="c3">두 분의 아름다운 첫걸음을 진심으로 축복합니다</div><hr>
+  <dl><dt>고객</dt><dd>${cust}</dd><dt>일시</dt><dd>${esc(dateText(i.date))}</dd><dt>운영</dt><dd>${MODE[mode]}</dd><dt>장소</dt><dd>${esc(i.venue||'')}</dd></dl></div>`);
+ const col=f=>sides.map(s=>`<td class="r">${f(S[s],s)}</td>`).join('')+(sides.length>1?`<td class="r">${f(A,'all')}</td>`:'');
+ const rowsD=[['접수 기록 건수',x=>nf(x.n)+'건'],['현금 축의금 기록액',x=>nf(x.amt)+'원'],['계좌이체 표시 건수',x=>nf(x.tr)+'건'],['만원권 수량',x=>nf(x.n10)+'매'],['오만원권 수량',x=>nf(x.n50)+'매']];
+ if(A.extra)rowsD.push(['기타(수표 등) 금액',x=>nf(x.extra)+'원']);
+ rowsD.push(['하객 식권 기록',x=>nf(x.tk)+'장'],['최종 식권 소진',(x,s)=>nf(s==='all'?fin.groom+fin.bride:fin[s])+'장']);
+ const notes=['계좌이체는 금액 공란, 비고에 계좌이체로 표기하며 현금 합계에서 제외했습니다.',...String(i.notes||'').split('\n').map(x=>x.trim()).filter(Boolean)];
+ const kp=[['현금 축의금 기록 합계',A.amt],...sides.map(s=>[SIDE[s]+' 현금 기록액',S[s].amt])].slice(0,sides.length>1?3:1);
+ h+=sheet(`<div class="sh-h">정산 요약 | DASHBOARD</div><div class="sh-s">${sub}</div>
+  <div class="kp" style="grid-template-columns:repeat(${kp.length},1fr)">${kp.map(([l,v])=>`<div><small>${l}</small><b>${nf(v)}원</b></div>`).join('')}</div>
+  <table class="rp"><thead><tr><th>구분</th>${sides.map(s=>`<th>${SIDE[s]}</th>`).join('')}${sides.length>1?'<th>합계</th>':''}</tr></thead><tbody>${rowsD.map(([l,f])=>`<tr><td>${l}</td>${col(f)}</tr>`).join('')}</tbody></table>
+  <div class="memo"><h4>정산 검수 및 운영 메모</h4><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`);
+ const sn=serials();
+ for(const s of sides){const l=ordered().filter(e=>e.side===s);const pages=Math.max(1,Math.ceil(l.length/PER));
+  for(let p=0;p<pages;p++){const chunk=l.slice(p*PER,(p+1)*PER);
+   h+=sheet(`<div class="sh-h">축의대 장부 | ${SIDE[s]} ${p+1} / ${pages}</div><div class="sh-s">${sub}</div>
+   <table class="rp led"><thead><tr><th style="width:9%">연번</th><th style="width:21%">이름</th><th>만원권</th><th>오만원권</th><th>축의금(원)</th><th style="width:8%">식권</th><th style="width:22%">비고</th></tr></thead>
+   <tbody>${chunk.map(e=>`<tr><td>${sn[e.id]}</td><td class="l">${esc(e.name)}</td><td>${e.n10||''}</td><td>${e.n50||''}</td><td class="r">${e.transfer?'':nf(e.amount)}</td><td>${e.tickets||''}</td><td class="l">${esc(e.note||'')}</td></tr>`).join('')}
+   ${p===pages-1?`<tr style="font-weight:700"><td colspan="2">${SIDE[s]} 합계</td><td>${S[s].n10||''}</td><td>${S[s].n50||''}</td><td class="r">${nf(S[s].amt)}</td><td>${S[s].tk}</td><td class="l">${S[s].n}건 · 계좌이체 ${S[s].tr}건</td></tr>`:''}</tbody></table>`);
+  }}
+ if($('incHand').checked){
+  const d=i.date?new Date(i.date+'T00:00:00'):null,[hh,mm]=(i.time||'').split(':');
+  const box=(v,w)=>`<span style="display:inline-block;min-width:${w||10}mm;border-bottom:.2mm solid #999;text-align:center">${esc(v??'')}</span>`;
+  const ck=b=>b?'☑':'□',tkUse=intOrNull(i.tkUse)??(fin.groom*(sides.includes('groom')?1:0)+fin.bride*(sides.includes('bride')?1:0));
+  const tkIn=intOrNull(i.tkIn),giftIn=intOrNull(i.giftIn),giftOut=intOrNull(i.giftOut),etc=i.etc||[];
+  h+=sheet(`<div class="hand" style="display:flex;flex-direction:column;flex:1"><h3>축의금 및 부속물품 인계확인서</h3><div class="en">SIGNET WEDDING</div>
+  <p style="margin:0">본 확인서는 예식 종료 후 시그넷 웨딩이 접수한 축의금 및 부속 물품을 고객(또는 지정 대리인)에게 최종 정산 및 인계하였음을 증명하는 문서입니다.</p>
+  <h5>■ 예식 및 계약 정보</h5><table>
+  <tr><th>예식 일시</th><td>${d?`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${hh?+hh+'시':''} ${mm?mm+'분':''}`:''}</td><th>예식 장소</th><td>${esc(i.venue||'')}</td></tr>
+  <tr><th>계약 고객</th><td>성명: ${esc(i.cust||'')}</td><th>신랑/신부</th><td>신랑: ${esc(i.groom||'')} / 신부: ${esc(i.bride||'')}</td></tr>
+  <tr><th>서비스 대상</th><td colspan="3">${ck(mode==='groom')} 신랑측 단독 &nbsp; ${ck(mode==='bride')} 신부측 단독 &nbsp; ${ck(mode==='both')} 양측 통합</td></tr></table>
+  <h5>■ 정산 및 인계 상세 내역</h5><table>
+  <tr><th>구분</th><th style="background:#f1f1f1">실물 확인 및 정산 내역</th><th class="ok" style="background:#f1f1f1">매니저 확인</th></tr>
+  <tr><th>1. 축의금 총액</th><td>금 ${box(nf(A.amt),40)} 원 (현금/수표 분리 확인 완료)</td><td class="ok">□ 일치</td></tr>
+  <tr><th>2. 축의금 봉투</th><td>총 ${box(A.n-A.tr)} 매 (미기재 및 훼손 봉투 ${box(i.bad)} 매 포함)</td><td class="ok">□ 일치</td></tr>
+  <tr><th>3. 방명록</th><td>총 ${box(i.book)} 권</td><td class="ok">□ 일치</td></tr>
+  <tr><th>4. 식권 (잔여)</th><td>수령 ${box(tkIn)} 매 → 사용 ${box(tkUse)} 매 → 잔여(회수) ${box(tkIn!=null?tkIn-tkUse:'')} 매</td><td class="ok">□ 일치</td></tr>
+  <tr><th>5. 답례품 (잔여)</th><td>수령 ${box(giftIn)} 개 → 지급 ${box(giftOut)} 개 → 잔여(회수) ${box(giftIn!=null&&giftOut!=null?giftIn-giftOut:'')} 개</td><td class="ok">□ 일치</td></tr>
+  <tr><th>6. 기타 부속물</th><td>${ck(etc.includes('화환 리본'))} 화환 리본 &nbsp; ${ck(etc.includes('당일 액자/이젤'))} 당일 액자/이젤 &nbsp; ${ck(etc.includes('주차권'))} 주차권 &nbsp; ${ck(i.etcText)} 기타(${esc(i.etcText||'')})</td><td class="ok">□ 일치</td></tr></table>
+  <h5>■ 현장 특이사항 및 상호 합의사항</h5><div class="spec">${esc(i.special||'')}</div>
+  <p>지정된 인수자는 상기 정산 내역 및 물품을 현장에서 대조 · 확인하고 이상 없이 최종 인수하였습니다. 본 인계서 작성 이후 발생한 분실 및 도난 등의 사고에 대해서는 인계자(시그넷 웨딩)에게 책임을 묻지 않습니다.</p>
+  <p style="text-align:right;font-weight:700">인계 일시 : ${d?d.getFullYear():'20'}년 &nbsp;&nbsp; 월 &nbsp;&nbsp; 일 &nbsp;&nbsp; 시 &nbsp;&nbsp; 분</p>
+  <div class="sig"><div><b>[인계자] 시그넷 웨딩 담당 매니저</b><br>성명: ${esc(i.mgr||'')} &nbsp;&nbsp;&nbsp; (서명/인)<br>연락처: ${esc(i.mgrTel||'')}<br>소속: 시그넷 웨딩</div>
+  <div><b>[인수자] 최종 인수 고객</b><br>성명: ${esc(i.rcv||'')} &nbsp;&nbsp;&nbsp; (서명/인)<br>연락처: ${esc(i.rcvTel||'')}<br>계약자와의 관계: ${['본인','가족','대리인'].map(r=>ck(i.rcvRel===r)+' '+r).join(' ')}<br><small>* 현장 안전을 위해 인수자의 신분증을 확인했습니다. ${ck(i.idChecked)}</small></div></div>
+  <div class="foot">PREMIUM WEDDING CONCIERGE, SIGNET WEDDING</div></div>`,false).replace('<div class="sh-foot"><span>SIGNET WEDDING · PREMIUM WEDDING CONCIERGE</span><span>CONFIDENTIAL</span></div>','');
+ }
+ $('pages').innerHTML=h;fitPages();
+}
+function fitPages(){const w=$('pages').clientWidth;const mm=210*96/25.4;const z=Math.min(1,(w-4)/mm);for(const p of document.querySelectorAll('.sheet'))p.style.zoom=z}
+new ResizeObserver(()=>{if($('v-report').classList.contains('on'))fitPages()}).observe(document.body);
+$('incHand').onchange=renderReport;
+$('printBtn').onclick=()=>{renderReport();for(const p of document.querySelectorAll('.sheet'))p.style.zoom=1;const t=document.title;document.title=`축의대장부_${meta.info.cust||''}_${meta.info.date||''}`;window.print();document.title=t;fitPages()};
+
+/* ---------------- tabs & render ---------------- */
+function tab(t){for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-selected',String(b.dataset.t===t));for(const s of document.querySelectorAll('main section.view'))s.classList.toggle('on',s.id==='v-'+t);if(t==='report')renderReport();if(t==='settle')fillSettle()}
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+function renderAll(){
+ const i=meta.info||{};$('title').textContent=i.cust?`${i.cust} 고객님 축의대 장부`:'축의대 장부';
+ $('subtitle').textContent=[dateText(i.date,i.time),i.venue,MODE[i.mode||'both']].filter(Boolean).join(' · ');
+ locked=!!meta.locked;$('fSave').disabled=locked;$('lockBtn').hidden=locked;
+ $('lockState').textContent=locked?`입력이 마감된 장부입니다${meta.lockedAt?' ('+new Date(meta.lockedAt).toLocaleString('ko-KR')+')':''}. 고객에게 최종 장부를 전달한 뒤 삭제하세요.`:'예식이 끝나고 정산을 마치면 입력을 마감하세요.';
+ if(locked)$('banner').textContent='입력이 마감된 장부입니다. 보기와 최종 장부 출력만 할 수 있습니다.';
+ renderSum();renderList();dup();if($('v-report').classList.contains('on'))renderReport();if($('v-settle').classList.contains('on'))fillSettle();
+}
+
+/* ---------------- start ---------------- */
+st.side=ls.get('lg-side')==='bride'?'bride':'groom';press($('fSide'),st.side);fReset();
+$('nMode').onclick=e=>{const b=e.target.closest('button');if(b)press($('nMode'),b.dataset.v)};
+const inArtifact=!/(^|\.)signetwedding\.com$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+async function getApi(){if(api)return api;if(demo||inArtifact){demo=true;api=demoApi();return api}api=await firebaseApi(token);return api}
+$('nMake').onclick=async()=>{
+ const info={cust:$('nCust').value.trim(),date:$('nDate').value,time:$('nTime').value,venue:$('nVenue').value.trim(),mode:document.querySelector('#nMode [aria-pressed=true]').dataset.v};
+ if(!info.cust||!info.date){toast('고객명과 예식일을 입력하세요');return}
+ $('nMake').disabled=true;const t=newToken();
+ try{const a=await getApi();await a.create(t,info);api=null;location.hash=t;}catch(e){fail(e);$('nMake').disabled=false}
+};
+async function start(){
+ const h=location.hash.slice(1);
+ if(h==='demo'||(inArtifact&&!TOKEN_RE.test(h))){demo=true;token='demo'}
+ else if(TOKEN_RE.test(h))token=h;
+ if(!token){$('v-new').classList.add('on');$('main').hidden=true;$('title').textContent='축의대 장부';$('subtitle').textContent='새 예식 장부를 만듭니다';conn('ok','준비됨');return}
+ $('v-new').classList.remove('on');$('main').hidden=false;
+ if(demo){conn('','미리보기');$('banner').textContent='미리보기용 예시 화면입니다. 이름과 금액은 예시이고 저장되지 않습니다.'}
+ $('link').textContent=location.href;
+ try{await getApi()}catch(e){console.error(e);conn('','연결 실패');$('banner').textContent='서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.';return}
+ const timer=setTimeout(()=>conn('','연결 지연 · 입력은 기기에 보관 후 전송'),10000);
+ api.watchMeta((m,md)=>{if(!m){if(!md||!md.fromCache){clearTimeout(timer);conn('','장부 없음');$('main').hidden=true;$('banner').textContent='이 링크의 장부가 없습니다. 삭제되었거나 링크가 잘못되었습니다.'}return}
+  meta=m;meta.info=meta.info||{};renderAll()},e=>{clearTimeout(timer);conn('','접근 불가');$('banner').textContent='이 장부를 열 수 없습니다. 링크를 다시 확인하세요.'});
+ api.watchEntries((list,md)=>{entries=list;if(demo){renderAll();return}if(!md.fromCache){clearTimeout(timer);conn(locked?'lock':'ok',locked?'마감됨':'실시간 공유 중')}else conn('','오프라인 · 연결되면 자동 전송');renderAll()},e=>{console.error(e)});
+}
+addEventListener('hashchange',()=>location.reload());
+start();
+}
+</script>
+</body>
+</html>

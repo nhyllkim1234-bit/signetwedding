@@ -1,6 +1,7 @@
 # 시그넷웨딩 사이트 (signetwedding.com)
 
 - `index.html` : 고객용 사이트 (소개, 가격, 할인, 예약 신청, My Lounge)
+- `ledger.html` : 예식별 축의대 장부 (signetwedding.com/ledger#토큰, 로그인 없이 링크로)
 - `admin/index.html` : 관리자 화면 (signetwedding.com/admin, Firebase 이메일 로그인)
 - `netlify.toml` : Netlify 배포 설정
 - `firestore.rules` : 예약 DB 보안 규칙 (Firebase 콘솔에 적용)
