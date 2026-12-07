@@ -361,7 +361,8 @@
                     <span class="font-serif-en text-[#A68A64] text-xs md:text-sm tracking-[0.3em] uppercase block mb-3">Special Offers</span>
                     <h3 class="font-serif-ko text-2xl md:text-4xl text-[#1C1C1C] mb-4 font-bold">시그넷 할인 프로모션</h3>
                     <p class="text-sm text-gray-500 mb-10 font-light break-keep">모든 혜택은 <strong class="text-[#A68A64]">중복 적용</strong>되며, 한 계약당 <strong class="text-[#A68A64]">최대 10만원</strong>까지 할인됩니다. (아래 20% 이벤트 적용 시 상한 없음)</p>
-                    <div id="events" class="max-w-4xl mx-auto grid md:grid-cols-2 gap-5 mb-12 text-left">
+                    <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-5 font-bold">진행 중인 이벤트</p>
+                    <div id="events" class="max-w-4xl mx-auto grid md:grid-cols-2 gap-5 mb-14 text-left">
                         <div class="bg-[#1C1C1C] text-white p-8 rounded-sm shadow-lg relative overflow-hidden">
                             <p class="font-serif-en text-[#D8C3A5] text-[11px] tracking-[0.3em] uppercase mb-3 font-bold">Event · 2027 H2 Open</p>
                             <h4 class="font-serif-ko text-2xl font-bold mb-3 break-keep">2027 하반기 예약 오픈 <span class="text-[#D8C3A5]">20%</span></h4>
@@ -370,7 +371,7 @@
                             <p class="text-sm font-medium">Royal VIP <span class="line-through text-gray-500">700,000</span> → 560,000원</p>
                             <p class="text-[10px] text-gray-400 mt-3">VAT 별도 · 다른 할인과 중복, 이벤트 기간 할인 상한 없음</p>
                         </div>
-                        <div class="bg-[#FFFCF9] border border-[#A68A64] p-8 rounded-sm shadow-sm relative overflow-hidden">
+                        <div class="bg-[#FFFCF9] border border-[#A68A64] p-8 rounded-sm shadow-sm relative overflow-hidden" data-until="2027-03-30">
                             <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-3 font-bold">Event · ~ 2027. 3. 30</p>
                             <h4 class="font-serif-ko text-2xl font-bold mb-3 text-[#1C1C1C] break-keep">3개월 안 예식 <span class="text-[#A68A64]">20%</span></h4>
                             <p class="text-xs text-gray-500 leading-relaxed break-keep mb-5">2027년 3월 30일까지 계약하고, 계약일로부터 3개월 안에 예식이 있으면 정가에서 20% 할인해 드려요.</p>
@@ -379,7 +380,7 @@
                             <p class="text-[10px] text-gray-400 mt-3">VAT 별도 · 다른 할인과 중복, 이벤트 기간 할인 상한 없음</p>
                         </div>
                     </div>
-                    <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-5 mt-2 font-bold">예약 시기 할인</p>
+                    <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-5 mt-2 font-bold">상시 혜택 · 예약 시기</p>
                     <div class="max-w-4xl mx-auto grid md:grid-cols-3 gap-5 mb-10">
                         <div class="bg-[#FFF] border border-[#E5E2DD] p-7 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
                             <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="calendar-check" class="w-5"></i></div>
@@ -400,7 +401,7 @@
                             <p class="text-[11px] text-gray-500 leading-relaxed break-keep font-light">7·8·12·1월 예식,<br>금요일 · 일요일 저녁 예식</p>
                         </div>
                     </div>
-                    <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-5 mt-2 font-bold">함께 나누는 혜택</p>
+                    <p class="font-serif-en text-[#A68A64] text-[11px] tracking-[0.3em] uppercase mb-5 mt-2 font-bold">상시 혜택 · 함께 나누기</p>
                     <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
                         <div class="bg-[#FFF] border border-[#E5E2DD] p-7 text-center hover:border-[#A68A64] transition rounded-sm group relative overflow-hidden shadow-sm">
                             <div class="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-[#1C1C1C] group-hover:bg-[#1C1C1C] group-hover:text-white transition shadow-sm"><i data-lucide="users" class="w-5"></i></div>
@@ -549,79 +550,30 @@
     
     <!-- Open Event Popup -->
     <div id="modal-open-event" class="popup-modal">
-        <div class="p-8 text-center bg-[#FFFCF9]">
-            <p class="font-serif-en text-xs text-[#A68A64] tracking-[0.4em] uppercase mb-4 font-bold">Signet Promotion</p>
-            <h3 class="font-serif-ko text-2xl text-[#1C1C1C] mb-2 leading-tight font-bold">시그넷 할인 프로모션</h3>
-            <p class="text-[10px] text-gray-400 font-light mb-6 uppercase tracking-widest">All Stackable Promotion</p>
-            <div class="w-8 h-[1px] bg-[#E5E2DD] mx-auto mb-6"></div>
-            
-            <div class="space-y-2 mb-8 text-left max-w-xs mx-auto">
-                <div class="bg-[#1C1C1C] text-white p-3.5 rounded-sm shadow-sm flex justify-between items-center">
-                    <div><p class="font-bold text-sm mb-0.5">2027 하반기 예약 오픈</p><p class="text-[10px] text-gray-300 font-light">2027년 7~12월 예식</p></div>
-                    <div class="text-[#D8C3A5] font-bold text-sm whitespace-nowrap">-20%</div>
+        <div class="p-7 text-center bg-[#FFFCF9]">
+            <p class="font-serif-en text-xs text-[#A68A64] tracking-[0.4em] uppercase mb-3 font-bold">Signet Event</p>
+            <h3 class="font-serif-ko text-2xl text-[#1C1C1C] mb-1 leading-tight font-bold">지금 예약하면 <span class="text-[#A68A64]">20%</span></h3>
+            <p class="text-[10px] text-gray-400 font-light mb-5">정가 기준 · VAT 별도 · 다른 할인과 중복 · 상한 없음</p>
+            <div class="space-y-2.5 mb-5 text-left max-w-xs mx-auto">
+                <div class="ev-card bg-[#1C1C1C] text-white p-4 rounded-sm shadow-sm">
+                    <div class="flex justify-between items-start mb-1"><p class="font-bold text-sm">2027 하반기 예약 오픈</p><span class="text-[#D8C3A5] font-bold text-sm">-20%</span></div>
+                    <p class="text-[10px] text-gray-300 font-light mb-2">2027년 7월 ~ 12월 예식</p>
+                    <p class="text-[11px]">Basic 320,000원 · Royal VIP 560,000원</p>
                 </div>
-                <div class="bg-[#FFFCF9] p-3.5 border border-[#A68A64] rounded-sm shadow-sm flex justify-between items-center">
-                    <div><p class="font-bold text-sm text-[#1C1C1C] mb-0.5">3개월 안 예식</p><p class="text-[10px] text-gray-500 font-light">3/30까지 계약, 3개월 안 예식</p></div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-20%</div>
+                <div class="ev-card bg-white p-4 border border-[#A68A64] rounded-sm shadow-sm" data-until="2027-03-30">
+                    <div class="flex justify-between items-start mb-1"><p class="font-bold text-sm text-[#1C1C1C]">3개월 안 예식</p><span class="text-[#A68A64] font-bold text-sm">-20%</span></div>
+                    <p class="text-[10px] text-gray-500 font-light mb-2">2027. 3. 30까지 계약, 계약일로부터 3개월 안 예식</p>
+                    <p class="text-[11px] text-[#1C1C1C]">Basic 320,000원 · Royal VIP 560,000원</p>
                 </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">얼리버드</p>
-                        <p class="text-[10px] text-gray-500 font-light">예식 90일 전까지 예약</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-2만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">날짜 확정</p>
-                        <p class="text-[10px] text-gray-500 font-light">가예약 72시간 안 계약 시</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-2만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">비수기 · 평일</p>
-                        <p class="text-[10px] text-gray-500 font-light">7·8·12·1월, 금 · 일 저녁</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-3만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">짝꿍 추천</p>
-                        <p class="text-[10px] text-gray-500 font-light">내 코드 사용 시마다 누적</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-3만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">추천받은 분</p>
-                        <p class="text-[10px] text-gray-500 font-light">짝꿍 코드 입력 시</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-1만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">계약 인증</p>
-                        <p class="text-[10px] text-gray-500 font-light">SNS 인증 시</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">-1만원</div>
-                </div>
-                <div class="bg-white p-3.5 border border-[#E5E2DD] rounded-sm shadow-sm flex justify-between items-center">
-                    <div>
-                        <p class="font-bold text-sm text-[#1C1C1C] mb-0.5">후기 작성</p>
-                        <p class="text-[10px] text-gray-500 font-light">블로그 및 웨딩 카페</p>
-                    </div>
-                    <div class="text-[#A68A64] font-bold text-sm whitespace-nowrap">최대 -2만원</div>
-                </div>
-                <p class="text-[10px] text-gray-400 text-center mt-4 font-medium">* 모든 혜택 중복 적용, 한 계약당 최대 10만원 (20% 이벤트 적용 시 상한 없음)</p>
             </div>
-            
-            <button onclick="closeModal('open-event'); openModal('reservation');" class="btn-main py-4 text-xs w-full shadow-lg font-bold tracking-widest uppercase">Reserve Now</button>
-            <button onclick="closeModal('open-event')" class="w-full mt-3 py-3 border border-gray-200 text-gray-400 text-[10px] font-bold uppercase tracking-widest hover:border-[#A68A64] hover:text-[#A68A64] transition rounded-sm">Close</button>
-            
-            <div class="mt-4 text-left">
-                <label class="flex items-center gap-2 cursor-pointer text-[10px] text-gray-400"><input type="checkbox" id="dont-show-today" class="w-3 h-3 accent-[#1C1C1C]"> 오늘 하루 보지 않기</label>
+            <p class="text-[10px] text-gray-500 mb-6 break-keep leading-relaxed"><strong class="text-[#1C1C1C]">상시 혜택도 함께</strong> · 날짜 확정 2만 · 얼리버드 2만 · 비수기·평일 3만 · 짝꿍 추천 3만 · 후기 최대 2만</p>
+            <button onclick="closePopup(); openModal('reservation');" class="btn-main py-4 text-xs w-full shadow-lg font-bold tracking-widest uppercase">72시간 무료 가예약 하기</button>
+            <div class="flex gap-2 mt-3">
+                <button onclick="closePopup(true)" class="flex-1 py-3 border border-gray-200 text-gray-400 text-[10px] font-bold tracking-widest hover:border-[#A68A64] hover:text-[#A68A64] transition">오늘 하루 보지 않기</button>
+                <button onclick="closePopup()" class="flex-1 py-3 border border-gray-200 text-gray-400 text-[10px] font-bold tracking-widest hover:border-[#A68A64] hover:text-[#A68A64] transition">닫기</button>
             </div>
+        </div>
+    </div>
         </div>
     </div>
 
@@ -863,20 +815,18 @@
         }
         setInterval(createPetal, 550);
 
+        function localToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
         window.onload = function() { 
             lucide.createIcons(); 
-            // Popup Handling
-            const today = new Date().toISOString().split('T')[0]; 
-            const storedDate = localStorage.getItem('signet_popup_hidden_date'); 
-            if(storedDate !== today) { setTimeout(() => { document.getElementById('modal-open-event').classList.add('active'); }, 1000); }
+            // 기간이 끝난 이벤트는 자동으로 숨김
+            document.querySelectorAll('[data-until]').forEach(el => { if (localToday() > el.dataset.until) el.remove(); });
+            // 팝업: "오늘 하루 보지 않기"를 누른 날에는 띄우지 않음
+            let hidden = null; try { hidden = localStorage.getItem('signet_popup_hidden_date'); } catch(e) {}
+            if (hidden !== localToday()) { setTimeout(() => { document.getElementById('modal-open-event').classList.add('active'); }, 1000); }
         };
 
-        window.closePopup = function() {
-            const checkbox = document.getElementById('dont-show-today'); 
-            if(checkbox && checkbox.checked) { 
-                const today = new Date().toISOString().split('T')[0]; 
-                localStorage.setItem('signet_popup_hidden_date', today); 
-            }
+        window.closePopup = function(hideToday) {
+            if (hideToday) { try { localStorage.setItem('signet_popup_hidden_date', localToday()); } catch(e) {} }
             document.getElementById('modal-open-event')?.classList.remove('active');
         }
 
