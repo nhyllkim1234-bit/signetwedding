@@ -86,14 +86,14 @@ service cloud.firestore {
         allow update: if signedIn() && okToken(token) && validLedger(request.resource.data)
           && (resource.data.locked == false || request.resource.data.locked == true || isAdmin());
         // 삭제는 마감된 장부만 (고객 전달 후 파기)
-        allow delete: if (signedIn() && resource.data.locked == true) || isAdmin();
+        allow delete: if (signedIn() && resource.data.locked == true) || isReader();   // isReader 는 관리자 포함, 운영 스크립트 파기용
 
         match /entries/{id} {
           allow read: if signedIn() && okToken(token) && exists(ledgerPath(token));
           allow create, update: if signedIn() && id.matches('^[A-Za-z0-9]{6,40}$')
             && get(ledgerPath(token)).data.locked == false && validEntry(request.resource.data);
           // 마감 전 잘못 넣은 줄 삭제, 마감 후 파기 삭제 모두 허용 (장부가 있어야 함)
-          allow delete: if (signedIn() && exists(ledgerPath(token))) || isAdmin();
+          allow delete: if (signedIn() && exists(ledgerPath(token))) || isReader();
         }
       }
 // ===== 축의대 장부 끝 =====
