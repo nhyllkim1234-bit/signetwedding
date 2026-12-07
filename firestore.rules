@@ -37,7 +37,7 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/artifacts/kkotgilmosim-v11/public/data/bookedDates/$(request.resource.data.date))
           && !exists(/databases/$(database)/documents/artifacts/kkotgilmosim-v11/public/data/bookedDates/$(request.resource.data.date))
           && request.resource.data.keys().hasOnly(['name','partnerName','phone','email','side','referralSource','jjakgungCodeInput','venue','weddingType','eventInterval','date','time','invitationLink','servicePlan','pickupRequested','makeupAddress','pickupPassengers','royalOptions','stampRequest','earlyPhoto','mealMethod','recipientInfo','recipientPhone','emergencyPhone','comments','myJjakgungCode','status','createdAt','discounts']);
-        allow update: if isAdmin();
+        allow update: if isAdmin() || isReader();   // 운영 스크립트(동기화 계정)가 상태를 갱신
         allow delete: if isAdmin();
       }
 
