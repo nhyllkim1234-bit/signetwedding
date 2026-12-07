@@ -301,7 +301,7 @@ table.rp{width:100%;border-collapse:collapse;font-size:8pt}
    <h2>고객 전달용 최종 장부</h2>
    <p class="sub" style="margin:0 0 10px">표지, 정산 요약, 측별 장부, 인계확인서가 A4로 정리됩니다. 'PDF 파일 받기'는 휴대폰에 PDF 파일을 저장하고, '카톡·프린터로 보내기'는 카카오톡이나 근처 프린터 앱으로 바로 보냅니다. 와이파이 프린터가 연결된 기기라면 '바로 인쇄'를 누르세요.</p>
    <div class="share"><button class="btn gold" type="button" id="pdfBtn">PDF 파일 받기</button><button class="btn" type="button" id="shareBtn" hidden>카톡·프린터로 보내기</button><button class="btn" type="button" id="printBtn">바로 인쇄</button>
-    <label class="checks" style="margin:0"><label><input type="checkbox" id="incHand" checked>인계확인서 포함</label></label></div>
+    <select class="t" id="scope" style="width:auto;height:44px" aria-label="출력 범위"><option value="all">전체 (표지·요약·장부·인계확인서)</option><option value="ledger">장부만 (인계확인서 제외)</option><option value="hand">인계확인서만</option></select><input type="checkbox" id="incHand" checked hidden></div>
   </div>
   <div id="pages"></div>
  </section>
@@ -465,8 +465,8 @@ function renderReport(){
  const cust=i.cust?esc(i.cust)+' 고객님':'고객명 미입력',sub=`${cust} · ${esc(dateDot(i.date))} · ${esc(i.venue||'')}`;
  const S={groom:stats(entries.filter(e=>e.side==='groom')),bride:stats(entries.filter(e=>e.side==='bride'))},A=stats(entries);
  const fin={groom:intOrNull(i.tkG)??S.groom.tk,bride:intOrNull(i.tkB)??S.bride.tk};
- let h='';
- h+=sheet(`<div class="cover"><div class="c1">PREMIUM WEDDING CONCIERGE</div><h3>축의대장부</h3><div class="c2">GUESTBOOK &amp; REGISTRY</div><div class="c3">두 분의 아름다운 첫걸음을 진심으로 축복합니다</div><hr>
+ let h='';const only=$('scope').value==='hand';
+ if(!only)h+=sheet(`<div class="cover"><div class="c1">PREMIUM WEDDING CONCIERGE</div><h3>축의대장부</h3><div class="c2">GUESTBOOK &amp; REGISTRY</div><div class="c3">두 분의 아름다운 첫걸음을 진심으로 축복합니다</div><hr>
   <dl><dt>고객</dt><dd>${cust}</dd><dt>일시</dt><dd>${esc(dateText(i.date))}</dd><dt>운영</dt><dd>${MODE[mode]}</dd><dt>장소</dt><dd>${esc(i.venue||'')}</dd></dl></div>`);
  const col=f=>sides.map(s=>`<td class="r">${f(S[s],s)}</td>`).join('')+(sides.length>1?`<td class="r">${f(A,'all')}</td>`:'');
  const rowsD=[['접수 기록 건수',x=>nf(x.n)+'건'],['현금 축의금 기록액',x=>nf(x.amt)+'원'],['계좌이체 표시 건수',x=>nf(x.tr)+'건'],['만원권 수량',x=>nf(x.n10)+'매'],['오만원권 수량',x=>nf(x.n50)+'매']];
@@ -474,12 +474,12 @@ function renderReport(){
  rowsD.push(['하객 식권 기록',x=>nf(x.tk)+'장'],['최종 식권 소진',(x,s)=>nf(s==='all'?fin.groom+fin.bride:fin[s])+'장']);
  const notes=['계좌이체는 금액 공란, 비고에 계좌이체로 표기하며 현금 합계에서 제외했습니다.',...String(i.notes||'').split('\n').map(x=>x.trim()).filter(Boolean)];
  const kp=[['현금 축의금 기록 합계',A.amt],...sides.map(s=>[SIDE[s]+' 현금 기록액',S[s].amt])].slice(0,sides.length>1?3:1);
- h+=sheet(`<div class="sh-h">정산 요약 | DASHBOARD</div><div class="sh-s">${sub}</div>
+ if(!only)h+=sheet(`<div class="sh-h">정산 요약 | DASHBOARD</div><div class="sh-s">${sub}</div>
   <div class="kp" style="grid-template-columns:repeat(${kp.length},1fr)">${kp.map(([l,v])=>`<div><small>${l}</small><b>${nf(v)}원</b></div>`).join('')}</div>
   <table class="rp"><thead><tr><th>구분</th>${sides.map(s=>`<th>${SIDE[s]}</th>`).join('')}${sides.length>1?'<th>합계</th>':''}</tr></thead><tbody>${rowsD.map(([l,f])=>`<tr><td>${l}</td>${col(f)}</tr>`).join('')}</tbody></table>
   <div class="memo"><h4>정산 검수 및 운영 메모</h4><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`);
  const sn=serials();
- for(const s of sides){const l=ordered().filter(e=>e.side===s);const pages=Math.max(1,Math.ceil(l.length/PER));
+ if(!only)for(const s of sides){const l=ordered().filter(e=>e.side===s);const pages=Math.max(1,Math.ceil(l.length/PER));
   for(let p=0;p<pages;p++){const chunk=l.slice(p*PER,(p+1)*PER);
    h+=sheet(`<div class="sh-h">축의대 장부 | ${SIDE[s]} ${p+1} / ${pages}</div><div class="sh-s">${sub}</div>
    <table class="rp led"><thead><tr><th style="width:9%">연번</th><th style="width:21%">이름</th><th>만원권</th><th>오만원권</th><th>축의금(원)</th><th style="width:8%">식권</th><th style="width:22%">비고</th></tr></thead>
@@ -516,7 +516,7 @@ function renderReport(){
 }
 function fitPages(){const w=$('pages').clientWidth;const mm=210*96/25.4;const z=Math.min(1,(w-4)/mm);for(const p of document.querySelectorAll('.sheet'))p.style.zoom=z}
 new ResizeObserver(()=>{if($('v-report').classList.contains('on'))fitPages()}).observe(document.body);
-$('incHand').onchange=renderReport;
+$('scope').onchange=()=>{$('incHand').checked=$('scope').value!=='ledger';renderReport()};
 const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
 let pdfBusy=false;
 async function makePdf(){
@@ -538,7 +538,7 @@ async function makePdf(){
 }
 $('pdfBtn').onclick=async()=>{const r=await makePdf();if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('PDF 파일을 저장했습니다')};
 try{$('shareBtn').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){}
-let ready=null;const stamp=()=>JSON.stringify([meta,entries.length,entries.reduce((a,e)=>a+(e.updatedAt||e.createdAt||0),0),$('incHand').checked]);
+let ready=null;const stamp=()=>JSON.stringify([meta,entries.length,entries.reduce((a,e)=>a+(e.updatedAt||e.createdAt||0),0),$('scope').value]);
 $('shareBtn').onclick=async()=>{let r=ready&&ready.k===stamp()?ready.r:null;let fresh=false;
  if(!r){r=await makePdf();if(!r)return;ready={k:stamp(),r};fresh=true}
  const f=new File([r.blob],r.name,{type:'application/pdf'});
