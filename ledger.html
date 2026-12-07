@@ -299,8 +299,8 @@ table.rp{width:100%;border-collapse:collapse;font-size:8pt}
  <section class="view" id="v-report">
   <div class="no-print box" style="margin-bottom:14px">
    <h2>고객 전달용 최종 장부</h2>
-   <p class="sub" style="margin:0 0 10px">표지, 정산 요약, 측별 장부, 인계확인서가 A4로 정리됩니다. 'PDF로 저장'을 누르고 인쇄 화면에서 대상을 'PDF로 저장'으로 고르세요. 휴대폰은 공유 버튼의 인쇄에서 PDF로 저장할 수 있습니다.</p>
-   <div class="share"><button class="btn gold" type="button" id="printBtn">PDF로 저장 · 인쇄</button>
+   <p class="sub" style="margin:0 0 10px">표지, 정산 요약, 측별 장부, 인계확인서가 A4로 정리됩니다. 'PDF 파일 받기'는 휴대폰에 PDF 파일을 저장하고, '카톡·프린터로 보내기'는 카카오톡이나 근처 프린터 앱으로 바로 보냅니다. 와이파이 프린터가 연결된 기기라면 '바로 인쇄'를 누르세요.</p>
+   <div class="share"><button class="btn gold" type="button" id="pdfBtn">PDF 파일 받기</button><button class="btn" type="button" id="shareBtn" hidden>카톡·프린터로 보내기</button><button class="btn" type="button" id="printBtn">바로 인쇄</button>
     <label class="checks" style="margin:0"><label><input type="checkbox" id="incHand" checked>인계확인서 포함</label></label></div>
   </div>
   <div id="pages"></div>
@@ -517,6 +517,32 @@ function renderReport(){
 function fitPages(){const w=$('pages').clientWidth;const mm=210*96/25.4;const z=Math.min(1,(w-4)/mm);for(const p of document.querySelectorAll('.sheet'))p.style.zoom=z}
 new ResizeObserver(()=>{if($('v-report').classList.contains('on'))fitPages()}).observe(document.body);
 $('incHand').onchange=renderReport;
+const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+let pdfBusy=false;
+async function makePdf(){
+ if(pdfBusy)return null;pdfBusy=true;const btns=['pdfBtn','shareBtn'].map($);btns.forEach(b=>b.disabled=true);
+ try{
+  if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  renderReport();await document.fonts.ready;
+  const sheets=[...document.querySelectorAll('#pages .sheet')];for(const p of sheets)p.style.zoom=1;
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  for(let k=0;k<sheets.length;k++){toast(`PDF 만드는 중 ${k+1} / ${sheets.length}쪽`);
+   const c=await html2canvas(sheets[k],{scale:2,backgroundColor:'#fdfcf9',useCORS:true,logging:false});
+   if(k)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297)}
+  fitPages();
+  const name=`축의대장부_${(meta.info.cust||'고객').replace(/[\\/:*?"<>|]/g,'')}_${(meta.info.date||'').replace(/-/g,'').slice(2)}.pdf`;
+  return {blob:pdf.output('blob'),name};
+ }catch(e){console.error(e);fitPages();toast('PDF를 만들지 못했습니다. 신호를 확인하거나 바로 인쇄를 이용하세요');return null}
+ finally{pdfBusy=false;btns.forEach(b=>b.disabled=false)}
+}
+$('pdfBtn').onclick=async()=>{const r=await makePdf();if(!r)return;const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('PDF 파일을 저장했습니다')};
+try{$('shareBtn').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){}
+let ready=null;const stamp=()=>JSON.stringify([meta,entries.length,entries.reduce((a,e)=>a+(e.updatedAt||e.createdAt||0),0),$('incHand').checked]);
+$('shareBtn').onclick=async()=>{let r=ready&&ready.k===stamp()?ready.r:null;let fresh=false;
+ if(!r){r=await makePdf();if(!r)return;ready={k:stamp(),r};fresh=true}
+ const f=new File([r.blob],r.name,{type:'application/pdf'});
+ try{await navigator.share({files:[f],title:r.name})}catch(e){if(e&&e.name==='NotAllowedError'&&fresh)toast('PDF가 준비됐습니다. 한 번 더 누르세요');else if(e&&e.name!=='AbortError')toast('보내지 못했습니다. PDF 파일 받기를 이용하세요')}};
 $('printBtn').onclick=()=>{renderReport();for(const p of document.querySelectorAll('.sheet'))p.style.zoom=1;const t=document.title;document.title=`축의대장부_${meta.info.cust||''}_${meta.info.date||''}`;window.print();document.title=t;fitPages()};
 
 /* ---------------- tabs & render ---------------- */
