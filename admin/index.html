@@ -326,7 +326,6 @@
                         <button id="ad-btn-confirm-master" onclick="confirmPayment()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-green-800 border-none tracking-widest">Confirm Payment</button>
                         <button id="ad-btn-complete-master" onclick="completeReservation()" class="hidden btn-main flex-1 py-6 uppercase font-bold bg-gray-700 border-none tracking-widest">Complete</button>
                     </div>
-                    <button onclick="copyClientLoungeLink()" class="mt-4 w-full btn-outline !py-3 !text-xs font-bold uppercase tracking-widest">고객 라운지 링크 복사</button>
                     <div class="mt-4 text-right">
                         <button id="ad-btn-delete-master" onclick="deleteReservation()" class="text-[10px] text-red-400 font-bold uppercase tracking-widest hover:text-red-600 transition underline">Delete Reservation</button>
                     </div>
@@ -593,7 +592,7 @@
                 { l: "Pickup", v: r.pickupRequested ? "YES" : "NO" }, { l: "Makeup Addr", v: r.makeupAddress },
                 { l: "Passengers", v: r.pickupPassengers }, { l: "Requests", v: r.comments },
                 { l: "Discounts", v: [['earlyBird','얼리버드'],['sameDay','날짜확정'],['offPeak','비수기·평일'],['certify','계약인증'],['review','후기']].filter(([k]) => r.discounts?.[k]).map(([,n]) => n).join(', ') + (r.jjakgungCodeInput ? ' / 추천받음' : '') },
-                { l: "Lounge Code", v: r.id },
+                { l: "예약번호", v: r.id }, { l: "Email", v: r.email },
                 { l: "Date Check", v: dupDate(r) ? "⚠ 같은 날짜에 다른 예약이 있습니다 (하루 한 팀)" : "OK" }
             ];
 
@@ -659,9 +658,9 @@
             const planName = r.servicePlan === 'royal' ? 'Royal VIP' : 'Standard Basic';
             const price = r.servicePlan === 'royal' ? '700,000' : '400,000';
             
-            if(type === 'deposit') msg = `[Signet] 예약 승인 안내\n\n안녕하세요 ${r.name} 신랑/신부님, 시그넷 웨딩입니다.\n요청하신 예식이 정상적으로 접수되었습니다. 아래 계좌로 예약금을 입금해주시면 최종 확정됩니다.\n\n- 상품: ${planName}\n- 금액: ${price}원\n- 계좌: 우리은행 1002-458-665389 정혜린\n\n감사합니다.`;
+            if(type === 'deposit') msg = `[Signet] 가예약 안내\n\n안녕하세요 ${r.name}님, 시그넷웨딩입니다.\n${r.date} 날짜를 72시간 동안 잡아 두었어요. 시그넷은 하루에 한 팀만 모십니다.\n\n'내 예약' 링크에서 계약서에 서명하고 계약금을 입금해 주시면 확정됩니다.\n- 상품: ${planName} (${price}원)\n- 계약금: 100,000원 (잔금은 예식 7일 전까지)\n- 계좌: 하나은행 214-910316-31407 (예금주 정혜린-시그넷)\n\n72시간 안에 입금하시면 날짜 확정 할인 2만원이 적용돼요. 감사합니다.`;
             else if(type === 'confirm') msg = `[Signet] 예약 확정 안내\n\n안녕하세요 ${r.name}님, 입금이 확인되어 예약이 최종 확정되었습니다.\n- 일시: ${r.date} ${r.time}\n- 장소: ${r.venue}\n\n예식 30일 전 담당 매니저가 직접 인사드리겠습니다. 감사합니다.`;
-            else if(type === 'result') msg = `[Signet] 서비스 완료 안내\n\n안녕하세요 ${r.name}님, 오늘 예식 서비스가 완료되었습니다. 최종 결과 리포트와 기록은 'My Lounge'에서 확인 가능합니다.\n\n결혼을 진심으로 축하드립니다.`;
+            else if(type === 'result') msg = `[Signet] 서비스 완료 안내\n\n안녕하세요 ${r.name}님, 오늘 예식 서비스가 완료되었습니다. 엑셀 장부는 3시간 안에, 결과 리포트는 내일 보내드릴게요.\n\n결혼을 진심으로 축하드립니다.`;
             
             document.getElementById('notif-msg-content').value = msg;
             const phone = r.phone.replace(/[^0-9]/g, '');
@@ -695,14 +694,6 @@
                     showCustomAlert("오류가 발생했습니다.");
                 }
             }
-        }
-
-        // 고객 라운지 링크 복사
-        window.copyClientLoungeLink = function() {
-            if(!currentResId) return;
-            const r = allReservations.find(x => x.id === currentResId);
-            navigator.clipboard.writeText(`[Signet] ${r?.name || ''}님 My Lounge\n예약 코드: ${currentResId}\n${location.origin}/?lounge=${encodeURIComponent(currentResId)}`);
-            showCustomAlert("라운지 링크가 복사되었습니다.");
         }
 
         // 기존 예약의 짝꿍 코드를 referralCodes 목록으로 옮기고 추천 횟수를 다시 셈

@@ -13,7 +13,8 @@
 
 ## 데이터 구조 (Firestore, 프로젝트 ggotgilmosim)
 `artifacts/kkotgilmosim-v11/public/data/`
-- `reservations/{예약코드}` : 예약. 새 예약은 10자리 예약 코드가 문서 ID이며 고객 라운지 입장 코드로 씁니다.
+- `reservations/{예약번호}` : 예약. 새 예약은 10자리 예약번호가 문서 ID. 사이트에서 만들기만 하고, 읽기는 관리자·운영 스크립트만. 고객 확인·수정은 운영 시스템의 "내 예약" 링크.
+- `bookedDates/{YYYY-MM-DD}` : 마감 날짜. 사이트 예약은 `{createdAt}`, 운영 스크립트(DM·전화 가예약)는 `{source: "ops"}`. 가예약 만료·취소 때 운영 스크립트가 삭제.
 - `referralCodes/{짝꿍코드}` : `{ maskedName, count }` 짝꿍 코드 확인과 추천 횟수
 - `managers/{id}` : 스태프
 - `admins/{uid}` : 관리자 계정 목록 (콘솔에서만 추가)
